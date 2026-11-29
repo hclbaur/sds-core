@@ -3,6 +3,7 @@ package be.baur.sds.model;
 import java.util.Set;
 
 import be.baur.sda.DataNode;
+import be.baur.sda.SDA;
 import be.baur.sds.Component;
 import be.baur.sds.parser.Attribute;
 import be.baur.sds.parser.Components;
@@ -33,14 +34,19 @@ public abstract class ModelGroup extends Component {
 
 
 	/**
-	 * Sets the name of the name of this group.
+	 * Sets the name of this group. The name must be a valid node name, although
+	 * there is no particular reason for this restriction; group names are merely
+	 * internal schema identifiers.
 	 * 
 	 * @param name the group name
+	 * @throws IllegalArgumentException if the name is invalid
 	 */
 	final public void setGroupName(String name) {
+		if (! SDA.isNodeName(name)) 
+			throw new IllegalArgumentException("invalid group name (" + name + ")");
 		groupName = name;
 	}
-
+	
 
 	/**
 	 * Returns the effective minimum number of times that a group must occur within

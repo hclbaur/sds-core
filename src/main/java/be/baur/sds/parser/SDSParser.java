@@ -68,6 +68,7 @@ public final class SDSParser implements Parser<Schema> {
 	private static final String ATTRIBUTE_INVALID = "%s '%s' is invalid; %s";
 
 	private static final String GROUP_IS_UNKNOWN = "named %s '%s' is unknown";
+	private static final String GROUP_NAME_INVALID = "'%s' is not a valid group name";
 	private static final String GROUP_NAME_NOT_ALLOWED = "a group name ('%s') is not allowed here";
 	private static final String GROUP_REFERENCE_NOT_ALLOWED = "a group reference is not allowed here";
 	
@@ -273,9 +274,15 @@ public final class SDSParser implements Parser<Schema> {
 		 * and recursively parse and add all child components.
 		 */
 		
+		final String grptag= grp.getName(), grpname = grp.getValue();
+		
 		// model groups are not allowed to have names (except in the schema root)
-		if (grp.getParent() != root && ! grp.getValue().isEmpty())
-			throw exception(grp, GROUP_NAME_NOT_ALLOWED, grp.getValue());
+		if (grp.getParent() != root && ! grpname.isEmpty())
+			throw exception(grp, GROUP_NAME_NOT_ALLOWED, grpname);
+		
+		// if we have a group name, it must a valid node name (even though not used as a node name)
+		if (! grpname.isEmpty() && ! SDA.isNodeName(grpname))
+			throw exception(grp, GROUP_NAME_INVALID, grpname);
 
 		// model groups should not have attributes other than OCCURS
 		var alist = grp.getAll(n -> n.isLeaf() && ! n.getName().equals(Attribute.OCCURS.tag));
@@ -284,7 +291,7 @@ public final class SDSParser implements Parser<Schema> {
 
 		// in a model group, there must be at least two components
 		if (grp.getAll(n -> ! n.isLeaf()).size() < 2)
-			throw exception(grp, COMPONENT_INCOMPLETE, grp.getName());
+			throw exception(grp, COMPONENT_INCOMPLETE, grptag);
 
 		ModelGroup mgroup;
 
@@ -293,10 +300,12 @@ public final class SDSParser implements Parser<Schema> {
 			case CHOICE		: mgroup = new ChoiceGroup(); break;
 			case UNORDERED	: mgroup = new UnorderedGroup(); break;
 			default: // if we get here we forgot to add and/or implement a new model group type
-				throw new AssertionError("Model group '" + grp.getName() + "' not implemented?");
+				throw new AssertionError("Model group '" + grptag + "' not implemented?");
 		}
 		
-		mgroup.setGroupName(grp.getValue()); // will be empty for anonymous groups
+		if (! grpname.isEmpty()) // anonymous group
+			mgroup.setGroupName(grpname);
+		
 		return mgroup;
 	}
 
@@ -406,8 +415,6 @@ public final class SDSParser implements Parser<Schema> {
 		for (var cnode : root.getAll(n -> ! n.isLeaf() && n.getName().equals(Components.NODE.tag))) {
 			if ( cnode.getValue().equals(type.getValue()) ) refNode = cnode;
 		}
-		//if (refNode == sds) // self-referencing type ??
-		//	System.err.println("WARNING: self-referencing type '" + type.getValue() + "' in " + sds);
 		if (refNode == null || refNode == sds) // referenced type not found or self-referencing
 			throw exception(type, TYPE_IS_UNKNOWN, type.getValue());
 		
