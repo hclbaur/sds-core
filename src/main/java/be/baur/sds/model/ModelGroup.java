@@ -1,8 +1,10 @@
 package be.baur.sds.model;
 
+import java.util.List;
 import java.util.Set;
 
 import be.baur.sda.DataNode;
+import be.baur.sda.Node;
 import be.baur.sda.SDA;
 import be.baur.sds.Component;
 import be.baur.sds.parser.Attribute;
@@ -20,9 +22,10 @@ public abstract class ModelGroup extends Component {
 	public static final Set<String> TAGS // all known model group tags to date
 		= Set.of(Components.GROUP.tag, Components.CHOICE.tag, Components.UNORDERED.tag);
 
-	
 	private String groupName = ""; // the name of this group (default empty string for anonymous group)
+	private ModelGroup refGroup = null; // the global named group this refers to, if any
 
+	
 	/**
 	 * Returns the name of this group, or an empty string if it is an anonymous group.
 	 * 
@@ -78,7 +81,45 @@ public abstract class ModelGroup extends Component {
 			return 0; // if a group has no mandatory components, it is optional
 		return super.minOccurs(); // otherwise return the formal multiplicity
 	}
-	
+
+
+	/*
+	 * The following three methods overrides the super type method to handle type
+	 * references. For a regular group, we just access the super type. But a group
+	 * reference has no child nodes of its own; it is just a reference to a group in
+	 * the schema. So we find that and treat its children as if they were our own.
+	 * Obviously this does not constitute an actual parent-child relation, and might
+	 * cause unexpected behavior at some point in the future.
+	 */
+
+	@Override /* handle type reference */
+	public final List<Component> nodes() {
+		
+		if (getReference() == null)
+			return super.nodes();
+		if (refGroup == null) { // not bound yet, so get it from the schema root
+			Node<?> schema = root(); // does not return a component
+			refGroup = (ModelGroup) schema.get(g -> g instanceof ModelGroup && ((ModelGroup) g).getGroupName().equals(getReference()));
+		}
+		return refGroup.nodes();
+	}
+
+
+
+	@Override /* handle type reference, not sure if actually needed */
+	public final boolean isParent() {
+		
+		System.out.println("*** ModelGroup.isParent() called for " + getName() + " with reference " + getReference());
+		if (getReference() == null) {
+			return super.isParent();
+		}
+		if (refGroup == null) { // not bound yet, so get it from the schema root
+			Node<?> schema = root(); // does not return a component
+			refGroup = (ModelGroup) schema.get(g -> g instanceof ModelGroup && ((ModelGroup) g).getGroupName().equals(getReference()));
+		}
+		return refGroup.isParent();
+	}
+
 
 	@Override
 	public final DataNode toSDA() {

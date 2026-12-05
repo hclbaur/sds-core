@@ -17,14 +17,14 @@ import be.baur.sds.model.ModelGroup;
  */
 public abstract class Component extends AbstractNode<Component> {
 
-	private String reference = null; // name of the global type that this component refers to.
+	private String reference = null; // name of the global type or group that this component refers to.
 	private NaturalInterval multiplicity = NaturalInterval.EXACTLY_ONE; // default is mandatory and singular.
 
 	
 	/**
-	 * Returns the name of the referenced global type. Components may re-use a type
-	 * defined in the root section of the schema. This method returns null if this
-	 * component is not referencing a global type.
+	 * Returns the name of the referenced global component. Components may re-use a
+	 * named type or group defined in the root section of the schema. This method
+	 * returns null if this component is not referencing a global one.
 	 * 
 	 * @return the referenced type name, may be null
 	 */
@@ -34,9 +34,10 @@ public abstract class Component extends AbstractNode<Component> {
 
 	
 	/**
-	 * Sets the name of the referenced global type. Components may re-use a type
-	 * defined in the root section of the schema. This method cannot be used to
-	 * clear or reset an existing reference as this is likely to cause a problem.
+	 * Sets the name of the referenced global type or group. Components may re-use a
+	 * named type or group defined in the root section of the schema. This method
+	 * must not be used to clear or reset an existing reference as this is likely to
+	 * cause a problem.
 	 * 
 	 * @param reference the referenced global type name, not null
 	 */

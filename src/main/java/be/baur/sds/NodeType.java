@@ -20,7 +20,7 @@ import be.baur.sds.types.StringNodeType;
  **/
 public class NodeType extends AbstractNodeType {
 
-	private NodeType globalType = null; // the global type this type refers to, if any
+	private NodeType refType = null; // the global node type this refers to, if any
 
 
 	/**
@@ -77,11 +77,11 @@ public class NodeType extends AbstractNodeType {
 
 		if (getReference() == null)
 			return super.nodes();
-		if (globalType == null) { // not bound yet, so get it from the schema root
-			Node<?> schema = root(); // returns no component !
-			globalType = (NodeType) schema.get(t -> ((NodeType) t).getTypeName().equals(getReference()));
+		if (refType == null) { // not bound yet, so get it from the schema root
+			Node<?> schema = root(); // // does not return a component
+			refType = (NodeType) schema.get(t -> t instanceof NodeType && ((NodeType) t).getTypeName().equals(getReference()));
 		}
-		return globalType.nodes(); // should not cause NPE
+		return refType.nodes();
 	}
 
 
@@ -91,12 +91,11 @@ public class NodeType extends AbstractNodeType {
 		if (getReference() == null) {
 			return super.isParent();
 		}
-		if (globalType == null) { // not bound yet, so get it from the schema root
-			Node<?> schema = root(); // returns no component !
-			globalType = (NodeType) schema.get(t -> ((NodeType) t).getTypeName().equals(getReference()));
+		if (refType == null) { // not bound yet, so get it from the schema root
+			Node<?> schema = root(); // does not return a component
+			refType = (NodeType) schema.get(t -> t instanceof NodeType && ((NodeType) t).getTypeName().equals(getReference()));
 		}
-
-		return globalType.isParent(); // should not cause NPE
+		return refType.isParent();
 	}
 	
 	
