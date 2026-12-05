@@ -5,8 +5,8 @@ import java.util.Set;
 
 import be.baur.sda.DataNode;
 import be.baur.sda.Node;
-import be.baur.sda.SDA;
 import be.baur.sds.Component;
+import be.baur.sds.SDS;
 import be.baur.sds.parser.Attribute;
 import be.baur.sds.parser.Components;
 
@@ -31,21 +31,33 @@ public abstract class ModelGroup extends Component {
 	 * 
 	 * @return the group name, never null, maybe empty
 	 */
-	final public String getGroupName() {
+	public final String getGroupName() {
 		return groupName;
+	}
+
+	
+	/**
+	 * Returns true if the supplied name is a valid group name. Group names are
+	 * internal schema identifiers so naming is less restrictive than for node
+	 * names. Currently they are validated using {@link SDS#isIdentifier} .
+	 * 
+	 * @return true or false
+	 */
+	public static boolean isName(String name) {
+		return SDS.isIdentifier(name);
 	}
 
 
 	/**
-	 * Sets the name of this group. The name must be a valid node name, although
-	 * there is no particular reason for this restriction; group names are merely
-	 * internal schema identifiers.
+	 * Sets the name of this group. Group names are internal schema identifiers so
+	 * naming is less restrictive than for node names. The current implementation
+	 * uses the same rules as for XML QNames.
 	 * 
 	 * @param name the group name
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
-	final public void setGroupName(String name) {
-		if (! SDA.isNodeName(name)) 
+	public final void setGroupName(String name) {
+		if (! isName(name)) 
 			throw new IllegalArgumentException("invalid group name (" + name + ")");
 		groupName = name;
 	}

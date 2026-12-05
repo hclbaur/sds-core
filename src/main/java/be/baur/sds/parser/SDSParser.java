@@ -280,8 +280,8 @@ public final class SDSParser implements Parser<Schema> {
 		if (grp.getParent() != root && ! grpname.isEmpty())
 			throw exception(grp, GROUP_NAME_NOT_ALLOWED, grpname);
 		
-		// if we have a group name, it must a valid node name (even though not used as a node name)
-		if (! grpname.isEmpty() && ! SDA.isNodeName(grpname))
+		// if we have a group name, it must be a valid one
+		if (! grpname.isEmpty() && ! ModelGroup.isName(grpname))
 			throw exception(grp, GROUP_NAME_INVALID, grpname);
 
 		// model groups should not have attributes other than OCCURS
@@ -303,8 +303,8 @@ public final class SDSParser implements Parser<Schema> {
 				throw new AssertionError("Model group '" + grptag + "' not implemented?");
 		}
 		
-		if (! grpname.isEmpty()) // anonymous group
-			mgroup.setGroupName(grpname);
+		if (! grpname.isEmpty()) // exclude anonymous group
+			mgroup.setGroupName(grpname); // name was validated earlier
 		
 		return mgroup;
 	}

@@ -3,6 +3,7 @@ package be.baur.sds;
 import java.io.File;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.regex.Pattern;
 
 import be.baur.sda.io.FileParseException;
 import be.baur.sds.parser.SDSParseException;
@@ -20,7 +21,7 @@ public final class SDS {
 	 * Parser related fields and methods
 	 */
 	
-	private static SDSParser PARSER = new SDSParser(); // singleton parser
+	private static final SDSParser PARSER = new SDSParser(); // singleton parser
 
 	/**
 	 * Creates a schema from a character input stream in SDS format, using the
@@ -48,6 +49,22 @@ public final class SDS {
 	 */
 	public static Schema parse(File file) throws IOException, FileParseException {
 		return PARSER.parse(file);
+	}
+
+
+	private static final Pattern IDPATTERN = Pattern.compile("_*[A-Za-z][A-Za-z0-9_.-]*");
+	/**
+	 * Returns true only if the supplied name is a valid SDS Identifier, which can
+	 * be thought of as a simplified XML NCName.
+	 * 
+	 * @param name a node name
+	 * @return true or false
+	 */
+	public static boolean isIdentifier(String name) {
+
+		if (name == null || name.isEmpty())
+			return false;
+		return IDPATTERN.matcher(name).matches();
 	}
 
 
