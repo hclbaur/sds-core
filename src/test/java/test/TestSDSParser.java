@@ -42,7 +42,10 @@ public final class TestSDSParser {
 		}
 		
 		/* test writing a schema to an output file */
-		SDA.format(new File("/temp/test.sds"), sds);
+		if (new File("/temp").exists())
+			SDA.format(new File("/temp/test.sds"), sds);
+		else // not windows, try /tmp
+			SDA.format(new File("/tmp/test.sds"), sds);
 		
 		/* verify a schema */
 		schema.verify();

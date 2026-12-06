@@ -3,9 +3,6 @@
  */
 package be.baur.sds.model;
 
-import java.util.Optional;
-
-import be.baur.sds.Component;
 import be.baur.sds.parser.Components;
 
 /**
@@ -49,7 +46,7 @@ public final class ChoiceGroup extends ModelGroup {
 	 * </pre>
 	 * 
 	 * the instance below is valid since one can "choose" a firstname and - seeing
-	 * that it is optional - omit it.
+	 * that it is optional - omit it, as in:
 	 * 
 	 * <pre>
 	 * person { }
@@ -57,12 +54,9 @@ public final class ChoiceGroup extends ModelGroup {
 	 */
 	@Override
 	public int minOccurs() {
-		
-		Optional<Component> opt = this.nodes().stream()
-			.filter(n -> n.minOccurs() == 0) // find mandatory child components
-			.findFirst(); // if a choice contains an optional component, it is optional
-		if (opt.isPresent())
-			return 0;
+
+		if (this.get(n -> n.minOccurs() == 0) != null)
+			return 0; // if a choice contains an optional component, it is optional
 		return super.minOccurs();
 	}
 }
