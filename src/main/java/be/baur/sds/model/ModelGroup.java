@@ -121,7 +121,7 @@ public abstract class ModelGroup extends Component {
 	@Override /* handle type reference, not sure if actually needed */
 	public final boolean isParent() {
 		
-		System.out.println("*** ModelGroup.isParent() called for " + getName() + " with reference " + getReference());
+		//System.out.println("*** ModelGroup.isParent() called for " + getName() + " with reference " + getReference());
 		if (getReference() == null) {
 			return super.isParent();
 		}

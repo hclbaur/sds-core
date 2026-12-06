@@ -57,7 +57,7 @@ public final class AnyNodeType extends AbstractNodeType {
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
 	@Override
-	public final void setTypeName(String name) {
+	protected final void setTypeName(String name) {
 		if (name == null || name.isEmpty()) {
 			named = false; return;
 		}

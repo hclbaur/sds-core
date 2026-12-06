@@ -105,24 +105,30 @@ public final class SDSParser implements Parser<Schema> {
 	 * @throws SDSParseException if an SDS parse exception occurs
 	 */
 	public static Schema parse(DataNode sds) throws SDSParseException {
-		
+		/* The program flow is as follows:
+		 * parse()
+		 *    parseComponent()
+		 *	     parseModelGroup() -> ModelGroup
+		 *	     or parseGroupReference() -> ModelGroup
+		 *	     or parseNodeType() -> (Data)NodeType
+		 *	     or parseTypeReference() -> (Data)NodeType
+		 *	     or parseComponent() -> Component
+		 *    -> Component
+		 * -> Schema
+		 */ 
+		 
 		if (! sds.getName().equals(Schema.TAG))
 			throw exception(sds, A_NODE_IS_EXPECTED, Schema.TAG);
 
 		if (! sds.isParent()) // a schema must have components
 			throw exception(sds, A_NODE_MUST_HAVE, sds.getName(), "components");
 		
-//		// a schema must not have attributes, except for an optional type reference
-//		List<Node> alist = sds.find(n -> n.isLeaf() && ! n.getName().equals(Attribute.TYPE.tag));
-		
 		// a schema must not have attributes
-		var alist = sds.getAll(n -> n.isLeaf());
-
-		if (! alist.isEmpty()) { // an unknown or forbidden attribute was found
-			var a = alist.get(0);
-			if (Attribute.get(a.getName()) == null)
-				throw exception(a, ATTRIBUTE_UNKNOWN, a.getName());
-			throw exception(a, ATTRIBUTE_NOT_ALLOWED, a.getName());
+		var att = sds.get(n -> n.isLeaf());
+		if (att != null) {
+			if (Attribute.get(att.getName()) == null)
+				throw exception(att, ATTRIBUTE_UNKNOWN, att.getName());
+			throw exception(att, ATTRIBUTE_NOT_ALLOWED, att.getName());
 		}
 
 		// parse all components, and add them to the schema
@@ -137,10 +143,10 @@ public final class SDSParser implements Parser<Schema> {
 
 	/**
 	 * This method parses an SDA node representing an SDS component, and returns a
-	 * Component (NodeType or ModelGroup) which itself may contain other components
-	 * or model groups. It is called by parse, parseTypeReference and ParseComponent
-	 * itself. A shallow parse means that no child nodes are parsed, which is used
-	 * in the parsing of type references.
+	 * Component (NodeType or ModelGroup) which in turn may contain other components
+	 * or model groups. It is called by parse, parseType- and parseGroupReference,
+	 * and by ParseComponent itself. A shallow parse means that no child nodes are
+	 * parsed, which is used in the parsing of type references.
 	 * 
 	 * @param sds     a schema component
 	 * @param root    the schema root
@@ -213,10 +219,10 @@ public final class SDSParser implements Parser<Schema> {
 				if (! childComponents.isEmpty())
 					throw exception(sds, ATTRIBUTE_INVALID, Attribute.TYPE.tag, AnyNodeType.NAME, "node defines content");
 				
-				var alist = sds.getAll(n -> n.isLeaf() && 
+				var att = sds.get(n -> n.isLeaf() && 
 					! (n.getName().equals(Attribute.OCCURS.tag) || n.getName().equals(Attribute.TYPE.tag)));
-				if (! alist.isEmpty())
-					throw exception(sds, ATTRIBUTE_NOT_ALLOWED, alist.get(0).getName());
+				if (att != null)
+					throw exception(sds, ATTRIBUTE_NOT_ALLOWED, att.getName());
 				
 				String name = sds.getValue();  // a name is optional, but if there is one it must be valid
 				if (! name.isEmpty() && ! SDA.isNodeName(name))
@@ -285,9 +291,9 @@ public final class SDSParser implements Parser<Schema> {
 			throw exception(grp, GROUP_NAME_INVALID, grpname);
 
 		// model groups should not have attributes other than OCCURS
-		var alist = grp.getAll(n -> n.isLeaf() && ! n.getName().equals(Attribute.OCCURS.tag));
-		if (! alist.isEmpty())
-			throw exception(grp, ATTRIBUTE_NOT_ALLOWED, alist.get(0).getName());
+		var att = grp.get(n -> n.isLeaf() && ! n.getName().equals(Attribute.OCCURS.tag));
+		if (att != null)
+			throw exception(grp, ATTRIBUTE_NOT_ALLOWED, att.getName());
 
 		// in a model group, there must be at least two components
 		if (grp.getAll(n -> ! n.isLeaf()).size() < 2)
@@ -351,16 +357,16 @@ public final class SDSParser implements Parser<Schema> {
 			throw exception(grp, GROUP_NAME_NOT_ALLOWED, grp.getValue());
 
 		// group references should not have attributes other than TYPE and OCCURS
-		var alist = grp.getAll( n -> n.isLeaf() && 
+		var att = grp.get( n -> n.isLeaf() && 
 			! ( n.getName().equals(Attribute.TYPE.tag) || n.getName().equals(Attribute.OCCURS.tag)) 
 		);	
-		if (! alist.isEmpty())
-			throw exception(grp, ATTRIBUTE_NOT_ALLOWED, alist.get(0).getName());
+		if (att != null)
+			throw exception(grp, ATTRIBUTE_NOT_ALLOWED, att.getName());
 		
 		// search the schema root for the referenced (named) model group
 		DataNode refGroup = null; 
-		final String groupName = grp.getName(), typeName = type.getValue();
-		for (var g : root.getAll(n -> ! n.isLeaf() && groupName.equals(n.getName()))) {
+		final String groupType = grp.getName(), typeName = type.getValue();
+		for (var g : root.getAll(n -> ! n.isLeaf() && groupType.equals(n.getName()))) {
 			if ( typeName.equals(g.getValue()) ) refGroup = g;
 		}
 
@@ -419,11 +425,11 @@ public final class SDSParser implements Parser<Schema> {
 			throw exception(type, TYPE_IS_UNKNOWN, type.getValue());
 		
 		// the reference is valid, but it should not have attributes other than type and occurs
-		var alist = sds.getAll(n -> n.isLeaf() && ! ( n.getName().equals(Attribute.TYPE.tag) 
+		var att = sds.get(n -> n.isLeaf() && ! ( n.getName().equals(Attribute.TYPE.tag) 
 			||  n.getName().equals(Attribute.OCCURS.tag) ));
 		
-		if (! alist.isEmpty())
-			throw exception(sds, ATTRIBUTE_NOT_ALLOWED, alist.get(0).getName());
+		if (att != null)
+			throw exception(sds, ATTRIBUTE_NOT_ALLOWED, att.getName());
 		
 		/*
 		 * If we get here, we can parse the referenced type into a new component, but
@@ -478,11 +484,9 @@ public final class SDSParser implements Parser<Schema> {
 		 * OCCURS, so we do check that before we return a node type.
 		 */
 		if (type == null) {
-
-			var alist = sds.getAll(n -> n.isLeaf() && ! n.getName().equals(Attribute.OCCURS.tag) );
-			if (! alist.isEmpty())
-				throw exception(sds, ATTRIBUTE_NOT_ALLOWED, alist.get(0).getName());
-			
+			var att = sds.get(n -> n.isLeaf() && ! n.getName().equals(Attribute.OCCURS.tag) );
+			if (att != null)
+				throw exception(sds, ATTRIBUTE_NOT_ALLOWED, att.getName());
 			return new NodeType(name); // remaining code does not apply in this case
 		}
 		
