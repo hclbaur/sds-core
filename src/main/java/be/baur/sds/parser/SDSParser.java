@@ -54,7 +54,9 @@ public final class SDSParser implements Parser<Schema> {
 	private static final String A_NODE_IS_EXPECTED = "a '%s' node is expected";
 	private static final String A_NODE_MUST_HAVE = "a '%s' node must have %s";
 
-	private static final String COMPONENT_NOT_ALLOWED = "component '%s' is not allowed here";
+	//private static final String COMPONENT_NAME_UNEXPECTED = "component name '%s' is not expected";
+	private static final String COMPONENT_NAME_EXPECTED = "a name is expected for component '%s'";
+	//private static final String COMPONENT_NOT_ALLOWED = "component '%s' is not allowed here";
 	private static final String COMPONENT_INCOMPLETE = "component '%s' is incomplete";
 	private static final String COMPONENT_UNKNOWN = "component '%s' is unknown";
 
@@ -65,10 +67,13 @@ public final class SDSParser implements Parser<Schema> {
 	private static final String ATTRIBUTE_EMPTY = "attribute '%s' is empty";
 	private static final String ATTRIBUTE_INVALID = "%s '%s' is invalid; %s";
 
+	private static final String GROUP_IS_UNKNOWN = "named %s '%s' is unknown";
+	private static final String GROUP_NAME_INVALID = "'%s' is not a valid group name";
+	private static final String GROUP_NAME_NOT_ALLOWED = "a group name ('%s') is not allowed here";
+	private static final String GROUP_REFERENCE_NOT_ALLOWED = "a group reference is not allowed here";
+	
 	private static final String TYPE_IS_UNKNOWN = "type '%s' is unknown";
 	private static final String NODE_NAME_INVALID = "'%s' is not a valid node name";
-	private static final String NAME_NOT_EXPECTED = "name '%s' is not expected";
-	private static final String NAME_IS_EXPECTED = "a name is expected";
 
 
 	/**
@@ -96,47 +101,41 @@ public final class SDSParser implements Parser<Schema> {
 	 * returns upon processing an input stream in SDS format).
 	 * 
 	 * @param sds a node with a schema definition
-	 * @return a schema
+	 * @return a {@link Schema}
 	 * @throws SDSParseException if an SDS parse exception occurs
 	 */
 	public static Schema parse(DataNode sds) throws SDSParseException {
-		
+		/* The program flow is as follows:
+		 * parse()
+		 *    parseComponent()
+		 *	     parseModelGroup() -> ModelGroup
+		 *	     or parseGroupReference() -> ModelGroup
+		 *	     or parseNodeType() -> (Data)NodeType
+		 *	     or parseTypeReference() -> (Data)NodeType
+		 *	     or parseComponent() -> Component
+		 *    -> Component
+		 * -> Schema
+		 */ 
+		 
 		if (! sds.getName().equals(Schema.TAG))
 			throw exception(sds, A_NODE_IS_EXPECTED, Schema.TAG);
 
 		if (! sds.isParent()) // a schema must have components
-			throw exception(sds, A_NODE_MUST_HAVE, sds.getName(), "content");
-		
-//		// a schema must not have attributes, except for an optional type reference
-//		List<Node> alist = sds.find(n -> n.isLeaf() && ! n.getName().equals(Attribute.TYPE.tag));
+			throw exception(sds, A_NODE_MUST_HAVE, sds.getName(), "components");
 		
 		// a schema must not have attributes
-		var alist = sds.getAll(n -> n.isLeaf());
-
-		if (! alist.isEmpty()) { // an unknown or forbidden attribute was found
-			var a = alist.get(0);
-			if (Attribute.get(a.getName()) == null)
-				throw exception(a, ATTRIBUTE_UNKNOWN, a.getName());
-			throw exception(a, ATTRIBUTE_NOT_ALLOWED, a.getName());
+		var att = sds.get(n -> n.isLeaf());
+		if (att != null) {
+			if (Attribute.get(att.getName()) == null)
+				throw exception(att, ATTRIBUTE_UNKNOWN, att.getName());
+			throw exception(att, ATTRIBUTE_NOT_ALLOWED, att.getName());
 		}
-		
-		// build the schema
+
+		// parse all components, and add them to the schema
 		Schema schema = new Schema();
-
-		// parse global types, and add them to the schema (if all is in order).
-		for (var node : sds.getAll(n -> ! n.isLeaf())) {
-			
-			if (Components.get(node.getName()) == null) // component is unknown
-				throw exception(node, COMPONENT_UNKNOWN, node.getName());
-			
-			if (! node.getName().equals(Components.NODE.tag)) // only node definitions are allowed here
-				throw exception(node, COMPONENT_NOT_ALLOWED, node.getName());
-			
-			// global types must not have a multiplicity attribute
-			getAttribute(node, Attribute.OCCURS, null);
-			
-			schema.add(parseComponent(node, false));
-		}
+		
+		for (var node : sds.getAll(n -> ! n.isLeaf()))
+			schema.add(parseComponent(node, sds, false));
 
 		return schema;
 	}
@@ -144,58 +143,86 @@ public final class SDSParser implements Parser<Schema> {
 
 	/**
 	 * This method parses an SDA node representing an SDS component, and returns a
-	 * Component (NodeType or ModelGroup) which itself may contain other components
-	 * or model groups. It is called by parse, parseTypeReference and ParseComponent
-	 * itself. A shallow parse means that no child nodes are parsed, which is used
-	 * in the parsing of type references.
+	 * Component (NodeType or ModelGroup) which in turn may contain other components
+	 * or model groups. It is called by parse, parseType- and parseGroupReference,
+	 * and by ParseComponent itself. A shallow parse means that no child nodes are
+	 * parsed, which is used in the parsing of type references.
+	 * 
+	 * @param sds     a schema component
+	 * @param root    the schema root
+	 * @param shallow if true, child nodes are not parsed
+	 * @returns a {@link Component} (NodeType or ModelGroup)
 	 */
-	private static Component parseComponent(DataNode sds, boolean shallow) throws SDSParseException {
+	private static Component parseComponent(DataNode sds, DataNode root, boolean shallow) throws SDSParseException {
 		/*
 		 * Whatever we get must be a valid component, and contain attributes, types
 		 * and/or model groups. This method is called recursively and must deal with
-		 * every possible component.
+		 * every possible component. Model groups in the schema root should always have
+		 * a name (identity), so they can be referenced later. This still allows for
+		 * anonymous node type references and "any" types for backwards compatibility.
+		 * However, unnamed node type references make no sense, and unnamed any types
+		 * seem strange as well, so we should probably disallow them in the future.
 		 */
 
-		if (Components.get(sds.getName()) == null) // component must have a known name tag
+		// all components must have a known name tag
+		if (Components.get(sds.getName()) == null)
 			throw exception(sds, COMPONENT_UNKNOWN, sds.getName());
+		
+		// model groups in the schema root should always have a name (identity)
+		if (sds.getParent() == root && ModelGroup.TAGS.contains(sds.getName()) && sds.getValue().isEmpty())
+			throw exception(sds, COMPONENT_NAME_EXPECTED, sds.getName());
+		
+		// global components must never a multiplicity attribute, others may have one
+		var occurs = getAttribute(sds, Attribute.OCCURS, sds.getParent() == root ? null : false);
 
 		if (! sds.isParent()) // components must have attributes and/or child components
 			throw exception(sds, COMPONENT_INCOMPLETE, sds.getName());
 		
 		for (var node : sds.getAll(n -> n.isLeaf()))
-			if (Attribute.get(node.getName()) == null) // all attributes must have a known name tag
+			if (Attribute.get(node.getName()) == null) // attributes must have a known name tag
 				throw exception(node, ATTRIBUTE_UNKNOWN, node.getName());
 		
 		/*
-		 * A component is either a node type (simple and/or complex), a model group, an
-		 * any type, or a type reference. If there are no child nodes with complex
-		 * content, it must be a simple type or a reference, which looks like a simple
-		 * type but refers to a global type.
+		 * A component can be many things, and this method will handle them all:
+		 * - a node type with or without data type, with or without child components
+		 * - an "any type": a node type with data type "any" and without child components
+		 * - a type reference, referring to a global type and without child components
+		 * - a model group (sequence, unordered or choice) with child components
+		 * - a group reference, referring to a global model group and without child components
 		 */
 		boolean isNodeType = sds.getName().equals(Components.NODE.tag); // will be false for a model group
-		var complexChildren = sds.getAll(n -> ! n.isLeaf()); // list of complex children (if any)
-		
-		// Simple types and references MUST have a content type, complex types MAY have one
-		final var type = getAttribute(sds, Attribute.TYPE, isNodeType && complexChildren.isEmpty());
-		boolean isAnyType = (type == null) ? false : type.getValue().equals(AnyNodeType.NAME);
-		boolean isRegType = (type == null) ? false : DataType.isRegistered(type.getValue());
-		
+		var childComponents = sds.getAll(n -> ! n.isLeaf()); // list of child components (skip attributes)
 		Component component; // the component to be returned at the end of this method
 		
-		if (! isNodeType) { // component is a model group
-			component = parseModelGroup(sds);
-		} 
-		else {  // component is a node type (of any kind)
+		if (! isNodeType) { // component is a model group or a reference to one
+			
+			// type reference is forbidden in root, elsewhere it can be legitimate (in a reference)
+			var type = getAttribute(sds, Attribute.TYPE, sds.getParent() == root ? null : false);	
+			
+			if (childComponents.isEmpty() && type != null) { // it is definitely a group reference
+				component = parseGroupReference(sds, type, root);
+			}
+			else { // a model group, or a reference with child components (which is invalid)
+				if (type != null) // in either case we do not allow a type attribute 
+					throw exception(sds, ATTRIBUTE_NOT_ALLOWED, Attribute.TYPE.tag);
+				component = parseModelGroup(sds, root);
+			}
+		}
+		else {  // component is a node type (of any kind) or a reference to one
+			
+			var type = getAttribute(sds, Attribute.TYPE, childComponents.isEmpty());
+			boolean isAnyType = (type == null) ? false : type.getValue().equals(AnyNodeType.NAME);
+			boolean isDataType = (type == null) ? false : DataType.isRegistered(type.getValue());
 			
 			if (isAnyType) { // an any type cannot have components or attributes (except TYPE and OCCURS)
 				
-				if (! complexChildren.isEmpty())
+				if (! childComponents.isEmpty())
 					throw exception(sds, ATTRIBUTE_INVALID, Attribute.TYPE.tag, AnyNodeType.NAME, "node defines content");
 				
-				var alist = sds.getAll(n -> n.isLeaf() && 
+				var att = sds.get(n -> n.isLeaf() && 
 					! (n.getName().equals(Attribute.OCCURS.tag) || n.getName().equals(Attribute.TYPE.tag)));
-				if (! alist.isEmpty())
-					throw exception(sds, ATTRIBUTE_NOT_ALLOWED, alist.get(0).getName());
+				if (att != null)
+					throw exception(sds, ATTRIBUTE_NOT_ALLOWED, att.getName());
 				
 				String name = sds.getValue();  // a name is optional, but if there is one it must be valid
 				if (! name.isEmpty() && ! SDA.isNodeName(name))
@@ -204,16 +231,14 @@ public final class SDSParser implements Parser<Schema> {
 				component = new AnyNodeType(name);
 			}
 			
-			else if (isRegType || type == null) // a known data type or complex type
+			else if (isDataType || type == null) // a known data type or a complex type
 				component = parseNodeType(sds, type);
 			
 			else // component must be a type reference
-				component = parseTypeReference(sds, type);
+				component = parseTypeReference(sds, type, root);
 		}
 
-		
-		// We have a component, so set the (optional) multiplicity
-		var occurs = getAttribute(sds, Attribute.OCCURS, false);
+		// we have a component, now set the (optional) multiplicity
 		try {
 			if (occurs != null)
 				component.setMultiplicity(NaturalInterval.from(occurs.getValue()));
@@ -221,10 +246,10 @@ public final class SDSParser implements Parser<Schema> {
 			throw exception(occurs, ATTRIBUTE_INVALID, Attribute.OCCURS.tag, occurs.getValue(), e.getMessage());
 		}
 		
-		// And finally, recursively parse and add any child components
-		if (! shallow) // unless this is a shallow parse
-			for (var node : complexChildren)
-				component.add(parseComponent(node, false));
+		// and finally, recursively parse and add child components, if this is not a shallow parse
+		if (! shallow)
+			for (var node : childComponents)
+				component.add(parseComponent(node, root, false));
 
 		return component;
 	}
@@ -236,54 +261,129 @@ public final class SDSParser implements Parser<Schema> {
 	 * 
 	 * <pre>
 	 * choice {
+	 *     occurs "0..1"
 	 *     node "firstname" { type "string" }
 	 *     node "lastname" { type "string" }
 	 * }
 	 * </pre>
 	 * 
-	 * @param sds a schema node
-	 * @returns a {@link SequenceGroup}, {@link ChoiceGroup} or
-	 *          {@link UnorderedGroup},
+	 * @param grp a schema group
+	 * @param root the schema root
+	 * @returns a {@link ModelGroup}
 	 */
-	private static ModelGroup parseModelGroup(DataNode sds) throws SDSParseException {
+	private static ModelGroup parseModelGroup(DataNode grp, DataNode root) throws SDSParseException {
 		/*
 		 * Preconditions: the caller (parseComponent) has already verified that this
 		 * component has a valid tag, attributes with valid tags only, and one or more
 		 * child components.
-		 * Postcondition: the caller will set the multiplicity on the returned type.
+		 * Postcondition: the caller will set the multiplicity on the returned group
+		 * and recursively parse and add all child components.
 		 */
-
-		// Model groups should not have attributes other than OCCURS (maybe TYPE in the future).
-//		Optional<Node> attribute = sds.getNodes().find(n -> n.isLeaf()).stream()
-//			.filter(n -> ! (/* n.getName().equals(Attribute.TYPE.tag) 
-//				|| */ n.getName().equals(Attribute.OCCURS.tag)) ).findFirst();
 		
-		var alist = sds.getAll(n -> n.isLeaf() && ! ( /* n.getName().equals(Attribute.TYPE.tag) || */ 
-			n.getName().equals(Attribute.OCCURS.tag)) );
-				
-		if (! alist.isEmpty())
-			throw exception(sds, ATTRIBUTE_NOT_ALLOWED, alist.get(0).getName());
+		final String grptag= grp.getName(), grpname = grp.getValue();
+		
+		// model groups are not allowed to have names (except in the schema root)
+		if (grp.getParent() != root && ! grpname.isEmpty())
+			throw exception(grp, GROUP_NAME_NOT_ALLOWED, grpname);
+		
+		// if we have a group name, it must be a valid one
+		if (! grpname.isEmpty() && ! ModelGroup.isName(grpname))
+			throw exception(grp, GROUP_NAME_INVALID, grpname);
 
-		// model groups are not allowed to have names (maybe in the future)
-		String name = sds.getValue();
-		if (! name.isEmpty())
-			throw exception(sds, NAME_NOT_EXPECTED, name);
+		// model groups should not have attributes other than OCCURS
+		var att = grp.get(n -> n.isLeaf() && ! n.getName().equals(Attribute.OCCURS.tag));
+		if (att != null)
+			throw exception(grp, ATTRIBUTE_NOT_ALLOWED, att.getName());
 
 		// in a model group, there must be at least two components
-		if (sds.getAll(n -> ! n.isLeaf()).size() < 2)
-			throw exception(sds, COMPONENT_INCOMPLETE, sds.getName());
+		if (grp.getAll(n -> ! n.isLeaf()).size() < 2)
+			throw exception(grp, COMPONENT_INCOMPLETE, grptag);
 
 		ModelGroup mgroup;
 
-		switch (Components.get(sds.getName())) {
+		switch (Components.get(grp.getName())) {
 			case GROUP		: mgroup = new SequenceGroup(); break;
 			case CHOICE		: mgroup = new ChoiceGroup(); break;
 			case UNORDERED	: mgroup = new UnorderedGroup(); break;
-			default: // we should never get here, unless we screwed up pretty bad
-				throw new RuntimeException("Model group '" + sds.getName() + "' not implemented!");
+			default: // if we get here we forgot to add and/or implement a new model group type
+				throw new AssertionError("Model group '" + grptag + "' not implemented?");
 		}
 		
+		if (! grpname.isEmpty()) // exclude anonymous group
+			mgroup.setGroupName(grpname); // name was validated earlier
+		
 		return mgroup;
+	}
+
+
+	/**
+	 * This method is called by parseComponent() to parse a node representing a
+	 * model group reference in SDS syntax. For example, a choice group reference:
+	 * 
+	 * <pre>
+	 * choice {
+	 *     type "named_choice" occurs "0..1"
+	 * }
+	 * </pre>
+	 * 
+	 * where "named_choice" is a previously defined global model group. Unlike a
+	 * model group a reference has no child components.
+	 * 
+	 * @param grp  a schema group
+	 * @param type a schema type
+	 * @param root the schema root
+	 * @returns a {@link ModelGroup}
+	 */
+	private static ModelGroup parseGroupReference(DataNode grp, DataNode type, DataNode root) throws SDSParseException {
+		/*
+		 * A model group reference is not a real component, but just a convenient
+		 * shorthand way to refer to a global named model group in SDS notation. When we
+		 * encounter one, we create a component from the named group it refers to. We
+		 * also set the global type name, so that when rendering back to SDS, we can
+		 * recreate the correct reference.
+		 * 
+		 * Preconditions: the caller (parseComponent) has already verified that this
+		 * node has a valid tag, no child components, only attributes with valid tags,
+		 * and that there is a type attribute (e.g. type is not null). Postcondition:
+		 * the caller will set the multiplicity on the returned type.
+		 */	
+
+		// group references in the schema root are not allowed
+		if (grp.getParent() == root)
+			throw exception(grp, GROUP_REFERENCE_NOT_ALLOWED);
+		
+		// group references are not allowed to have names
+		if (! grp.getValue().isEmpty())
+			throw exception(grp, GROUP_NAME_NOT_ALLOWED, grp.getValue());
+
+		// group references should not have attributes other than TYPE and OCCURS
+		var att = grp.get( n -> n.isLeaf() && 
+			! ( n.getName().equals(Attribute.TYPE.tag) || n.getName().equals(Attribute.OCCURS.tag)) 
+		);	
+		if (att != null)
+			throw exception(grp, ATTRIBUTE_NOT_ALLOWED, att.getName());
+		
+		// search the schema root for the referenced (named) model group
+		DataNode refGroup = null; 
+		final String groupType = grp.getName(), typeName = type.getValue();
+		for (var g : root.getAll(n -> ! n.isLeaf() && groupType.equals(n.getName()))) {
+			if ( typeName.equals(g.getValue()) ) refGroup = g;
+		}
+
+		if (refGroup == null)
+			throw exception(type, GROUP_IS_UNKNOWN, grp.getName(), type.getValue());
+		
+		/*
+		 * If we get here, we can parse the referenced group into a new component, but
+		 * this poses a problem for circular references. If we keep on adding groups
+		 * that reference themselves or each other, we will ultimately run into a stack
+		 * overflow. In order to support recursive references, we do not parse any child
+		 * nodes in this component, but use a late binding technique to return them when
+		 * they are referenced. For details see ModelGroup.nodes() and isParent().
+		 */
+		Component refComp = parseComponent(refGroup, root, true);
+		refComp.setReference(type.getValue());
+		return (ModelGroup) refComp; // safe cast, we know this is a model group reference
 	}
 
 
@@ -297,45 +397,39 @@ public final class SDSParser implements Parser<Schema> {
 	 * <code>node { type "phone" }</code> (name will be "phone" as well)<br>
 	 * <br>
 	 * assuming that <code>phone</code> was defined as a global type.
+	 * @param sds a schema component
+	 * @param type a schema type attribute
+	 * @param root the schema root
+	 * @returns a {@link NodeType}
 	 */
-	private static Component parseTypeReference(DataNode sds, DataNode type) throws SDSParseException {
+	private static NodeType parseTypeReference(DataNode sds, DataNode type, DataNode root) throws SDSParseException {
 		/*
 		 * A reference is not a real component, but just a convenient shorthand way to
 		 * refer to a global type in SDS notation. When we encounter one, we create a
 		 * component from the global type it refers to and set its name (if explicitly
 		 * named). We also set the global type on this component, so that when rendering
-		 * back to SDS, we can recreate the correct reference. 
-		 * Preconditions: the caller (parseComponentType) has already verified that this 
+		 * back to SDS, we can recreate the correct reference.
+		 * 
+		 * Preconditions: the caller (parseComponent) has already verified that this
 		 * node has a valid tag, no child components, only attributes with valid tags,
-		 * and that there is a type attribute (e.g. type is not null).
-		 * Postcondition: the caller will set the multiplicity on the returned type.
+		 * and that there is a type attribute (e.g. type is not null). Postcondition:
+		 * the caller will set the multiplicity on the returned type.
 		 */
-		
-//		// References should not have attributes other than type and occurs.
-//		List<Node> alist = sds.find(n -> n.isLeaf() && ! ( n.getName().equals(Attribute.TYPE.tag) 
-//			||  n.getName().equals(Attribute.OCCURS.tag) ));
-//		
-//		if (! alist.isEmpty())
-//			throw exception(sds, ATTRIBUTE_NOT_ALLOWED, alist.get(0).getName());
-		
-		var root = sds.root();
-		if (root.equals(sds)) // if we are the root ourself, we bail out right away
-			throw exception(type, TYPE_IS_UNKNOWN, type.getValue());
 		
 		// search all node declarations in the schema root for the referenced type
 		DataNode refNode = null;
 		for (var cnode : root.getAll(n -> ! n.isLeaf() && n.getName().equals(Components.NODE.tag))) {
 			if ( cnode.getValue().equals(type.getValue()) ) refNode = cnode;
 		}
-		if (refNode == null || refNode.equals(sds)) // if we found nothing or ourself, we raise an error.
+		if (refNode == null || refNode == sds) // referenced type not found or self-referencing
 			throw exception(type, TYPE_IS_UNKNOWN, type.getValue());
 		
 		// the reference is valid, but it should not have attributes other than type and occurs
-		var alist = sds.getAll(n -> n.isLeaf() && ! ( n.getName().equals(Attribute.TYPE.tag) 
+		var att = sds.get(n -> n.isLeaf() && ! ( n.getName().equals(Attribute.TYPE.tag) 
 			||  n.getName().equals(Attribute.OCCURS.tag) ));
 		
-		if (! alist.isEmpty())
-			throw exception(sds, ATTRIBUTE_NOT_ALLOWED, alist.get(0).getName());
+		if (att != null)
+			throw exception(sds, ATTRIBUTE_NOT_ALLOWED, att.getName());
 		
 		/*
 		 * If we get here, we can parse the referenced type into a new component, but
@@ -345,18 +439,20 @@ public final class SDSParser implements Parser<Schema> {
 		 * parse any child nodes in the global type, but use a late binding technique to
 		 * return them when they are referenced. For details see NodeType.nodes().
 		 */
-		Component refComp = parseComponent(refNode, true);
-		refComp.setGlobalType(type.getValue());  // set the type we were created from
+		
+		// safe cast, we know it is a node type reference
+		NodeType refNodeType = (NodeType) parseComponent(refNode, root, true);
+		refNodeType.setReference(type.getValue());  // set the type we were created from
 		
 		// if a valid name is specified (different or equal to the type name) we set it
 		String name = sds.getValue();
 		if (! name.isEmpty()) {
-			if (! SDA.isNodeName(name))	throw exception(sds, NODE_NAME_INVALID, name);
-
-			((NodeType) refComp).setTypeName(name);  // references to model groups not yet supported
+			if (! SDA.isNodeName(name))
+				throw exception(sds, NODE_NAME_INVALID, name);
+			refNodeType.setTypeName(name);
 		}
 		
-		return refComp;
+		return refNodeType;
 	}
 
 
@@ -364,10 +460,11 @@ public final class SDSParser implements Parser<Schema> {
 	 * This method is called from parseComponent() to create a NodeType from an SDS
 	 * type definition, for both simple and complex types. The type parameter must
 	 * be a valid data type attribute, or null for node types with node content only.
+	 * @param sds a schema component
+	 * @param type a schema type attribute
+	 * @returns a {@link NodeType}
 	 */
-	//@SuppressWarnings({ "unchecked", "rawtypes" })
-	private static
-		NodeType parseNodeType(DataNode sds, DataNode type) throws SDSParseException {
+	private static NodeType parseNodeType(DataNode sds, DataNode type) throws SDSParseException {
 		/*
 		 * Preconditions: the caller has already verified this node has a valid tag, 
 		 * and that all attributes have valid tags as well. This method is NOT called
@@ -376,8 +473,10 @@ public final class SDSParser implements Parser<Schema> {
 		 */
 
 		String name = sds.getValue(); // a name is required and should be valid
-		if (name.isEmpty())	throw exception(sds, NAME_IS_EXPECTED);
-		if (! SDA.isNodeName(name)) throw exception(sds, NODE_NAME_INVALID, name);
+		if (name.isEmpty())
+			throw exception(sds, COMPONENT_NAME_EXPECTED, sds.getName());
+		if (!SDA.isNodeName(name))
+			throw exception(sds, NODE_NAME_INVALID, name);
 		
 		/*
 		 * If type is null, it is a complex type without a data type, so data type
@@ -385,11 +484,9 @@ public final class SDSParser implements Parser<Schema> {
 		 * OCCURS, so we do check that before we return a node type.
 		 */
 		if (type == null) {
-
-			var alist = sds.getAll(n -> n.isLeaf() && ! n.getName().equals(Attribute.OCCURS.tag) );
-			if (! alist.isEmpty())
-				throw exception(sds, ATTRIBUTE_NOT_ALLOWED, alist.get(0).getName());
-			
+			var att = sds.get(n -> n.isLeaf() && ! n.getName().equals(Attribute.OCCURS.tag) );
+			if (att != null)
+				throw exception(sds, ATTRIBUTE_NOT_ALLOWED, att.getName());
 			return new NodeType(name); // remaining code does not apply in this case
 		}
 		
@@ -495,4 +592,5 @@ public final class SDSParser implements Parser<Schema> {
 	private static SDSParseException exception(DataNode node, String format, Object... args) {
 		return new SDSParseException(node, String.format(format, args));
 	}
+	
 }

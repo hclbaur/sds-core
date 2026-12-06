@@ -20,7 +20,7 @@ import be.baur.sds.types.StringNodeType;
  **/
 public class NodeType extends AbstractNodeType {
 
-	private NodeType globalType = null; // the global type this type refers to, if any
+	private NodeType refType = null; // the global node type this refers to, if any
 
 
 	/**
@@ -75,28 +75,27 @@ public class NodeType extends AbstractNodeType {
 	@Override /* handle type reference */
 	public final List<Component> nodes() {
 
-		if (getGlobalType() == null)
+		if (getReference() == null)
 			return super.nodes();
-		if (globalType == null) { // not bound yet, so get it from the schema root
-			Node<?> schema = root(); // returns no component !
-			globalType = (NodeType) schema.get(t -> ((NodeType) t).getTypeName().equals(getGlobalType()));
+		if (refType == null) { // not bound yet, so get it from the schema root
+			Node<?> schema = root(); // // does not return a component
+			refType = (NodeType) schema.get(t -> t instanceof NodeType && ((NodeType) t).getTypeName().equals(getReference()));
 		}
-		return globalType.nodes(); // should not cause NPE
+		return refType.nodes();
 	}
 
 
 	@Override /* handle type reference */
 	public final boolean isParent() {
 
-		if (getGlobalType() == null) {
+		if (getReference() == null) {
 			return super.isParent();
 		}
-		if (globalType == null) { // not bound yet, so get it from the schema root
-			Node<?> schema = root(); // returns no component !
-			globalType = (NodeType) schema.get(t -> ((NodeType) t).getTypeName().equals(getGlobalType()));
+		if (refType == null) { // not bound yet, so get it from the schema root
+			Node<?> schema = root(); // does not return a component
+			refType = (NodeType) schema.get(t -> t instanceof NodeType && ((NodeType) t).getTypeName().equals(getReference()));
 		}
-
-		return globalType.isParent(); // should not cause NPE
+		return refType.isParent();
 	}
 	
 	
@@ -105,23 +104,23 @@ public class NodeType extends AbstractNodeType {
 		
 		final var node = new DataNode(Components.NODE.tag);
 		
-		// Omit the name for a reference with the same name as the referenced type
-		if (! ( getGlobalType() != null && getTypeName().equals(getGlobalType()) )) {
+		// omit the name for a reference with the same name as the referenced type
+		if (! ( getReference() != null && getTypeName().equals(getReference()) )) {
 			node.setValue(getTypeName());
 		}
 	
-		// Render the type attribute for a global type reference, or a data type
-		if (getGlobalType() != null)
-			node.add(new DataNode(Attribute.TYPE.tag, getGlobalType()));
+		// render the type attribute for a global type reference, or a data type
+		if (getReference() != null)
+			node.add(new DataNode(Attribute.TYPE.tag, getReference()));
 		else if (this instanceof DataNodeType)
 			node.add(new DataNode(Attribute.TYPE.tag, ((DataNodeType<?>) this).getDataType()));
 		
-		// Render the multiplicity if not default
+		// render the multiplicity if not default
 		if (getMultiplicity().min != 1 || getMultiplicity().max != 1) 
 			node.add(new DataNode(Attribute.OCCURS.tag, getMultiplicity().toString()));
 		
 		// facets are rendered ONLY if we are not a type reference!
-		if (getGlobalType() == null) {
+		if (getReference() == null) {
 
 			final boolean isCharType = (this instanceof CharacterNodeType);
 
@@ -149,8 +148,8 @@ public class NodeType extends AbstractNodeType {
 			}
 		}
 		
-		// Finally, render any children, unless we are a type reference
-		if (isParent() && getGlobalType() == null)
+		// finally, render any children, unless we are a type reference
+		if (isParent() && getReference() == null)
 			for (Component child : nodes()) node.add( child.toSDA() );
 		
 		return node;
