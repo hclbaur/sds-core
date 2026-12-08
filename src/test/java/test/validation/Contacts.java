@@ -42,9 +42,9 @@ public final class Contacts {
 		t.s("F11", e.next() + "", "/contacts/contact[15]/birthdate: empty value not allowed; 'birthdate' is not nullable");
 		t.s("F12", e.next() + "", "/contacts/contact[16]/name: no complex content is expected for node 'name'");
 		t.s("F13", e.next() + "", "/contacts/contact[16]/name: empty value not allowed; 'name' is not nullable");		
-		t.s("F14", e.next() + "", "/contacts/contact[17]/phone: value '06-123456' has length 9 but 11 is the minimum");
+		t.s("F14", e.next() + "", "/contacts/contact[17]/phone: value '06-12345' has length 8 but 9 is the minimum");
 		t.s("F15", e.next() + "", "/contacts/contact[18]/phone: value '0-012345678' does not match pattern '\\d{2,4}-\\d{6,8}'");
-		t.s("F16", e.next() + "", "/contacts/contact[19]/phone: value '066-01234567' has length 12 but 11 is the maximum");
+		t.s("F16", e.next() + "", "/contacts/contact[19]/phone: value '0066-01234567' has length 13 but 12 is the maximum");
 		t.s("F17", e.next() + "", "/contacts/contact[20]/birthdate: value '1970-02-29' is invalid for type date: Text '1970-02-29' could not be parsed: Invalid date 'February 29' as '1970' is not a leap year");
 		t.s("F18", e.next() + "", "/contacts/contact[21]/birthdate: value '1870-02-28' subceeds the minimum of 1900-01-01");
 		t.s("F19", e.next() + "", "/contacts/contact[22]/star: value 'yes' is invalid for type boolean: either true or false is expected");

@@ -15,9 +15,9 @@ contacts {
 	contact "14" { name "Isis" birthdate "1970-01-04" phone "06-66666666" }
 	contact "15" { name "John" birthdate { date "1970-01-05" } }	
 	contact "16" { name { first "Karen" last "Douglas" } }
-	contact "17" { name "Leonard" phone "06-123456" }
+	contact "17" { name "Leonard" phone "06-12345" }
 	contact "18" { name "Maya" phone "0-012345678" }
-	contact "19" { name "Neo" phone "066-01234567" }
+	contact "19" { name "Neo" phone "0066-01234567" }
 	contact "20" { name "Olive" birthdate "1970-02-29" }
 	contact "21" { name "Otto" birthdate "1870-02-28" }
 	contact "22" { name "Paula" star "yes" }

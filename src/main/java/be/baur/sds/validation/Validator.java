@@ -331,9 +331,9 @@ public abstract class Validator {
 			node.getValue().substring(0,32) + "..." : node.getValue();
 
 		if (contains > 0)
-			return error(node, LENGTH_EXCEEDS_MAX, val, length, range.min);
+			return error(node, LENGTH_EXCEEDS_MAX, val, length, range.max);
 		else
-			return error(node, LENGTH_SUBCEEDS_MIN, val, length, range.max);
+			return error(node, LENGTH_SUBCEEDS_MIN, val, length, range.min);
 	}
 
 	
