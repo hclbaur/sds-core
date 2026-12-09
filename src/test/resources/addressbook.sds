@@ -1,4 +1,17 @@
 schema {
+	choice "street_identifier" {
+		node "streetname" { type "string" }
+		node "postalcode" { type "string" pattern "\\d{4} [A-Z]{2}" }
+	}
+	group "coordinates" {
+		node "latitude" { type "decimal" }
+		node "longitude" { type "decimal" }
+		node "altitude" { type "decimal" occurs "0..1" }
+	}
+	unordered "phone_and_email_identifiers" {
+		node "phone" { type "string" occurs "1..2" length "11" pattern "\\d{2,4}-\\d{6,8}" }
+		node "email" { type "string" occurs "0..2" }
+	}
 	node "person" {
 		type "string" nullable "false"
 		node "lastname" { type "string" occurs "0..1" }
@@ -10,28 +23,17 @@ schema {
 	}
 	node "address" {
 		type "string" pattern "home|work"
-		choice {
-			node "streetname" { type "string" }
-			node "postalcode" { type "string" pattern "\\d{4} [A-Z]{2}" }
-		}
+		choice { type "street_identifier" }
 		node "housenumber" { type "integer" value "[1..*)" }
 		node "sub" { type "string" occurs "0..1" }
 		node "city" { type "string" }
-		group {
-			occurs "0..1"
-			node "latitude" { type "decimal" }
-			node "longitude" { type "decimal" }
-			node "altitude" { type "decimal" occurs "0..1" }
-		}
+		group {	type "coordinates" occurs "0..1" }
 	}
 	node "contact" {
 		type "integer" value "[0..*)"
 		node { type "person" }
 		node { type "address" occurs "0..2" }
-		unordered {
-			node "phone" { type "string" occurs "1..2" length "11" pattern "\\d{2,4}-\\d{6,8}" }
-			node "email" { type "string" occurs "0..2" }
-		}
+		unordered { type "phone_and_email_identifiers" }
 		node "bank" { type "IBAN" occurs "0..1" length "18" }
 	}
 	node "addressbook" {

@@ -1,12 +1,13 @@
 schema {
+	unordered "xyz-coordinates" {
+		node "x" { type "decimal" }
+		node "y" { type "decimal" }
+		node "z" { type "decimal" occurs "0..1" }
+	} 
 	node "id" { type "integer" value "(0..*)" }
 	node "point" { 
 		node { type "id" }
-		unordered {
-			node "x" { type "decimal" }
-			node "y" { type "decimal" }
-			node "z" { type "decimal" occurs "0..1" }
-		} 
+		unordered { type "xyz-coordinates" }
 		node "tag" { type "string"  occurs "0..1" }
 	}
 	node "line" {
