@@ -1,5 +1,6 @@
 package be.baur.sds;
 
+import java.io.IOException;
 import java.io.StringReader;
 import java.util.Objects;
 
@@ -83,11 +84,11 @@ public final class Schema extends AbstractNode<Component> {
 	 * @throws SDSParseException if an SDS parse exception occurs
 	 */
 	public void verify() throws SDSParseException {
-		// Serialize the schema and parse it back to reveal issues
+		// serialize the schema and parse it back to reveal issues
 		try {
 			SDS.parse(new StringReader(this.toString()));
-		} catch (Exception e) { // should never happen
-			e.printStackTrace(); 
+		} catch (IOException e) { // should never happen with a StringReader
+			throw new AssertionError("Unexpected IOException while verifying schema", e);
 		}
 	}
 	

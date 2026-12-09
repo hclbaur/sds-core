@@ -2,7 +2,7 @@
 
 ## Critical Findings
 
-1. **`Schema.verify()` never reports invalid schemas**
+1. [FIXED] **`Schema.verify()` never reports invalid schemas**
    - Location: `Schema.java:85-92`
    - `verify()` catches every exception, prints a stack trace, and returns normally, contrary to its Javadoc and declared `SDSParseException`.
    - A manually constructed invalid schema will therefore appear valid.
