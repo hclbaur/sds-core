@@ -54,5 +54,8 @@ public final class RunTest extends TestCase {
 		
 		System.out.print("\nCartesian   : ");
 		test.validation.Cartesian.main(args);
+		
+		System.out.print("\nDataTypes   : ");
+		test.validation.DataTypes.main(args);
 	}
 }

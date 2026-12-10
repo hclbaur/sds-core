@@ -10,6 +10,7 @@ New in this release is the support for named model groups. Also, Java 11 is requ
 - `Renamed` Component.set/getGlobalType() to set/getReference.
 - Closed issue #8: Incorrect length limits in validation error messages.
 - Closed issue #9: Schema.verify()` never reports invalid schemas.
+- Closed issue #10: Nullable comparable and Boolean values are rejected.
 - Added SDS.isIdentifier().
 
 ## Compatibility

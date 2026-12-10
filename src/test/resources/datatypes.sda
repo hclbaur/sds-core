@@ -1,0 +1,10 @@
+datatypes {
+	success {
+		integer "-1" integer "0" integer "1" integer "" 
+		boolean "true" boolean "false" boolean ""
+	}
+	fail {
+		integer "a" integer "0.0" integer "-2" integer "2" integer "-3" integer "3" integer ""
+		boolean "TRUE" boolean "FALSE" boolean "0" boolean "1" boolean ""
+	}	
+}

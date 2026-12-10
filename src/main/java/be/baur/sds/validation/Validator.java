@@ -276,9 +276,11 @@ public abstract class Validator {
 		String value = node.getValue(); // need this a few times times
 		
 		// empty values are allowed only for null-able types.
-		if (value.isEmpty() && ! type.isNullable())
+		if (value.isEmpty()) {
+			if (type.isNullable()) return null; // empty value is allowed
 			return error(node, EMPTY_VALUE_NOT_ALLOWED, node.getName());
-		
+		}
+
 		if (type instanceof CharacterNodeType) {
 			Error error = validateCharacterValue(node, (CharacterNodeType<?>) type);
 			if (error != null) return error;

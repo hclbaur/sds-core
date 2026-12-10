@@ -8,7 +8,7 @@
    - A manually constructed invalid schema will therefore appear valid.
    - Catch `SDSParseException` and rethrow it; catch unexpected exceptions only for diagnostics or convert them appropriately.
 
-2. **Nullable comparable and Boolean values are rejected**
+2. [FIXED] **Nullable comparable and Boolean values are rejected**
    - Location: `Validator.java:274-305`
    - Empty values bypass only the nullable check, then attempt to construct a typed value.
    - Empty values remain invalid for nullable `integer`, `decimal`, `date`, `datetime`, and `boolean` types.
