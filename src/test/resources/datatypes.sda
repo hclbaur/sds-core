@@ -1,10 +1,12 @@
 datatypes {
 	success {
-		integer "-1" integer "0" integer "1" integer "" 
+		integer "-1" integer "0" integer "1" integer ""
+		decimal "-1" decimal "0" decimal "1" decimal ""
 		boolean "true" boolean "false" boolean ""
 	}
 	fail {
 		integer "a" integer "0.0" integer "-2" integer "2" integer "-3" integer "3" integer ""
+		decimal "-2" decimal "2" decimal "-3" decimal "3" decimal "" decimal "NaN" decimal "1e309"
 		boolean "TRUE" boolean "FALSE" boolean "0" boolean "1" boolean ""
 	}	
 }

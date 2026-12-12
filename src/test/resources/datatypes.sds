@@ -2,10 +2,12 @@ schema {
 	node "datatypes" {
 		node "success" {
 			node "integer" { type "integer" value "(-2..2)" nullable "true" occurs "1..*" }
+			node "decimal" { type "decimal" value "(-2..2)" nullable "true" occurs "1..*" }
 			node "boolean" { type "boolean" nullable "true" occurs "1..*" }
 		}
 		node "fail" {
 			node "integer" { type "integer" value "(-2..2)" nullable "false" occurs "1..*" }
+			node "decimal" { type "decimal" value "(-2..2)" nullable "false" occurs "1..*" }
 			node "boolean" { type "boolean" nullable "false" occurs "1..*" }
 		}
 	}

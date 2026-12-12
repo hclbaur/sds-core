@@ -11,6 +11,7 @@ New in this release is the support for named model groups. Also, Java 11 is requ
 - Closed issue #8: Incorrect length limits in validation error messages.
 - Closed issue #9: Schema.verify()` never reports invalid schemas.
 - Closed issue #10: Nullable comparable and Boolean values are rejected.
+- Closed issue #11: Decimal validation accepts non-finite values.
 - Added SDS.isIdentifier().
 
 ## Compatibility

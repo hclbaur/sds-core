@@ -14,7 +14,7 @@
    - Empty values remain invalid for nullable `integer`, `decimal`, `date`, `datetime`, and `boolean` types.
    - `validateValue()` should immediately return success for an empty, nullable value.
 
-3. **Decimal validation accepts non-finite values**
+3. [FIXED] **Decimal validation accepts non-finite values**
    - Location: `DataType.java:68`
    - `Double.valueOf()` accepts `"NaN"`, `"Infinity"`, and `"-Infinity"`.
    - These values are generally outside finite decimal lexical/domain semantics.

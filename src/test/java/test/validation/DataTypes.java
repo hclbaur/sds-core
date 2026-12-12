@@ -36,6 +36,14 @@ public final class DataTypes {
 		t.s("F06", e.next() + "", "/datatypes/fail/integer[6]: value '3' exceeds the maximum of 2");
 		t.s("F07", e.next() + "", "/datatypes/fail/integer[7]: empty value not allowed; 'integer' is not nullable");		
 		
+		t.s("F10", e.next() + "", "/datatypes/fail/decimal[1]: value '-2.0' is not inclusive");
+		t.s("F11", e.next() + "", "/datatypes/fail/decimal[2]: value '2.0' is not inclusive");
+		t.s("F12", e.next() + "", "/datatypes/fail/decimal[3]: value '-3.0' subceeds the minimum of -2.0");
+		t.s("F13", e.next() + "", "/datatypes/fail/decimal[4]: value '3.0' exceeds the maximum of 2.0");
+		t.s("F14", e.next() + "", "/datatypes/fail/decimal[5]: empty value not allowed; 'decimal' is not nullable");
+		t.s("F15", e.next() + "", "/datatypes/fail/decimal[6]: value 'NaN' is invalid for type decimal: unsupported or non-numeric format (NaN)");
+		t.s("F16", e.next() + "", "/datatypes/fail/decimal[7]: value '1e309' is invalid for type decimal: not a number or infinite (1e309)");
+		
 		t.s("F08", e.next() + "", "/datatypes/fail/boolean[1]: value 'TRUE' is invalid for type boolean: either true or false is expected");
 		t.s("F08", e.next() + "", "/datatypes/fail/boolean[2]: value 'FALSE' is invalid for type boolean: either true or false is expected");
 		t.s("F08", e.next() + "", "/datatypes/fail/boolean[3]: value '0' is invalid for type boolean: either true or false is expected");

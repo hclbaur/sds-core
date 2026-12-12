@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 
 /**
  * This class defines static constants for the names and constructors of the
@@ -59,13 +60,22 @@ public final class DataType {
 
 	/** Name of the SDS decimal data type. */
 	public static final String DECIMAL = "decimal";
-	
+	//private static final Pattern DECIMAL_PATTERN = Pattern.compile("[-+]?\\d*\\.?\\d+([eE][-+]?\\d+)?"); // no trailing dot
+	private static final Pattern DECIMAL_PATTERN = Pattern.compile("[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?"); // allows trailing dot
+
 	/**
 	 * Function to construct an SDS decimal value from a string. When applied, this
 	 * function throws a {@code NumberFormatException} if the string cannot be
 	 * converted to a number.
 	 */
-	public static final Function<String, Double> DECIMAL_CONSTRUCTOR = Double::valueOf;
+	public static final Function<String, Double> DECIMAL_CONSTRUCTOR = s -> {
+		if (s == null || ! DECIMAL_PATTERN.matcher(s).matches())
+			throw new NumberFormatException("unsupported or non-numeric format (" + s + ")");
+		Double d = Double.valueOf(s);
+		if (Double.isNaN(d) /* unlikely */ || Double.isInfinite(d))
+			throw new NumberFormatException("not a number or infinite (" + s + ")");
+		return d;
+	};
 
 
 	/** Name of the SDS date data type. */

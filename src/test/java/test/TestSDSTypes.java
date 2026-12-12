@@ -38,7 +38,7 @@ public final class TestSDSTypes {
 		t.ss("F01", "maybe", "boolean", "either true or false is expected");
 		t.ss("F02", "a=", "binary", "Last unit does not have enough valid bits");
 		t.ss("F03", "a", "integer", "For input string: \"a\"");
-		t.ss("F04", "a", "decimal", "For input string: \"a\"");
+		t.ss("F04", "a", "decimal", "unsupported or non-numeric format (a)");
 		t.ss("F05", "1968-02-30", "date", "Text '1968-02-30' could not be parsed: Invalid date 'FEBRUARY 30'");
 		t.ss("F06", "1968-02-30T12:00", "datetime", "Text '1968-02-30T12:00' could not be parsed at index 16");
 		t.ss("F07", "--02-30", "gMonthDay", "day 30 is invalid");
