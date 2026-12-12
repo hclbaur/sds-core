@@ -23,13 +23,13 @@ public final class DateNodeType extends ComparableNodeType <LocalDate> {
 
 	@Override
 	public String getDataType() {
-		return DataType.DATE;
+		return DataType.DATE.getName();
 	}
 	
 
 	@Override
 	public Function<String, LocalDate> getDataTypeConstructor() {
-		return DataType.DATE_CONSTRUCTOR;
+		return DataType.DATE.getConstructor();
 	}
 
 }

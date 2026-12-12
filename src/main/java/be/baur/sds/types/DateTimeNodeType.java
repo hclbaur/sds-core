@@ -23,13 +23,13 @@ public final class DateTimeNodeType extends ComparableNodeType <ZonedDateTime> {
 
 	@Override
 	public String getDataType() {
-		return DataType.DATETIME;
+		return DataType.DATETIME.getName();
 	}
 
 
 	@Override
 	public Function<String, ZonedDateTime> getDataTypeConstructor() {
-		return DataType.DATETIME_CONSTRUCTOR;
+		return DataType.DATETIME.getConstructor();
 	}
 
 }

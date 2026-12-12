@@ -23,13 +23,13 @@ public final class BinaryNodeType extends CharacterNodeType <byte[]> {
 
 	@Override
 	public String getDataType() {
-		return DataType.BINARY;
+		return DataType.BINARY.getName();
 	}
 	
 	
 	@Override
 	public Function<String, byte[]> getDataTypeConstructor() {
-		return DataType.BINARY_CONSTRUCTOR;
+		return DataType.BINARY.getConstructor();
 	}
 	
 	

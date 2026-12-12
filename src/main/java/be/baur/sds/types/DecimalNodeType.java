@@ -21,13 +21,13 @@ public final class DecimalNodeType extends ComparableNodeType <Double> {
 
 	@Override
 	public String getDataType() {
-		return DataType.DECIMAL;
+		return DataType.DECIMAL.getName();
 	}
 	
 
 	@Override
 	public Function<String, Double> getDataTypeConstructor() {
-		return DataType.DECIMAL_CONSTRUCTOR;
+		return DataType.DECIMAL.getConstructor();
 	}
 
 }

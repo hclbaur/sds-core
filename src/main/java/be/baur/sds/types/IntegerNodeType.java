@@ -21,13 +21,13 @@ public final class IntegerNodeType extends ComparableNodeType <Integer> {
 
 	@Override
 	public String getDataType() {
-		return DataType.INTEGER;
+		return DataType.INTEGER.getName();
 	}
 
 
 	@Override
 	public Function<String, Integer> getDataTypeConstructor() {
-		return DataType.INTEGER_CONSTRUCTOR;
+		return DataType.INTEGER.getConstructor();
 	}
 
 }
