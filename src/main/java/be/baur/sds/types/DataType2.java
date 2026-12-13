@@ -16,12 +16,19 @@ import java.util.regex.Pattern;
  * constructors. This allows us to keep code generic and SDS extensible with
  * new or custom data types.
  */
-public enum DataType2 {
+public enum DataType2 implements GenericDataType<Object> {
 	
 	/** The SDS string type. Any string is a valid string. */
 	STRING("string", s -> {
 		return s;// strings are immutable so just return the original
-	}),
+	}) {
+		@Override
+		public Function<String, Object> getConstructor() {
+			return s -> {
+				return s;// strings are immutable so just return the original
+			};
+		}
+	},
 	
 	/** The SDS binary type. Any Base64-encoded string is a valid binary. */
 	BINARY("binary", s -> {
@@ -97,12 +104,15 @@ public enum DataType2 {
 	 * string and returns a value of this data type. When applied, the function may
 	 * throw a {@code RuntimeException} if the string cannot be converted to a value
 	 * of this data type.
+	 * @param <T>
 	 */
-	public final Function<String, ?> getConstructor() {
-		return constructor;
+	@Override
+	public Function<String, Object> getConstructor() {
+		// TODO Auto-generated method stub
+		return null;
 	}
 
-
+	
 	/**
 	 * Regular expression to match valid decimal strings. This pattern allows for an
 	 * optional sign, at least one digit before or after a decimal point, and an
@@ -144,7 +154,7 @@ public enum DataType2 {
 	static {
 		register(STRING.name, STRING.constructor);
 		register(BINARY.name, BINARY.constructor);
-		register(INTEGER.name, INTEGER.constructor);
+		register(INTEGER.name, INTEGER.getConstructor());
 		register(DECIMAL.name, DECIMAL.constructor);
 		register(DATE.name, DATE.constructor);
 		register(DATETIME.name, DATETIME.constructor);
