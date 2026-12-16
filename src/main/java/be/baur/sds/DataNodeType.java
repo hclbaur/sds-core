@@ -107,17 +107,16 @@ public abstract class DataNodeType <T> extends NodeType {
 	 */
 	
 	// Map that holds constructor functions to produce SDS data node types
-	@SuppressWarnings("rawtypes")
-	private static Map<String, Function<String, DataNodeType>> conmap = new HashMap<String, Function<String, DataNodeType>>();
+	private static Map<String, Function<String, DataNodeType<?>>> constructors = new HashMap<>();
 	
 	static {
-		register(DataType.STRING, StringNodeType::new );
-		register(DataType.BINARY, BinaryNodeType::new );
-		register(DataType.INTEGER, IntegerNodeType::new );
-		register(DataType.DECIMAL, DecimalNodeType::new );
-		register(DataType.DATE, DateNodeType::new );
-		register(DataType.DATETIME, DateTimeNodeType::new );
-		register(DataType.BOOLEAN, BooleanNodeType::new );
+		register(DataType.STRING.getName(), StringNodeType::new);
+		register(DataType.BINARY.getName(), BinaryNodeType::new);
+		register(DataType.INTEGER.getName(), IntegerNodeType::new);
+		register(DataType.DECIMAL.getName(), DecimalNodeType::new);
+		register(DataType.DATE.getName(), DateNodeType::new);
+		register(DataType.DATETIME.getName(), DateTimeNodeType::new);
+		register(DataType.BOOLEAN.getName(), BooleanNodeType::new);
 	}
 
 
@@ -132,15 +131,14 @@ public abstract class DataNodeType <T> extends NodeType {
 	 * @return true or false
 	 * @throws IllegalArgumentException if type is null or empty
 	 */
-	@SuppressWarnings("rawtypes")
-	public static boolean register(String type, Function<String, DataNodeType> func) {
+	public static boolean register(String type, Function<String, DataNodeType<?>> func) {
 		
 		Objects.requireNonNull(func, "constructor function must not be null");
 		if (type == null || type.isEmpty())
 			throw new IllegalArgumentException("type must not be null or empty");
 		
-		if (! conmap.containsKey(type)) {
-			conmap.put(type, func);
+		if (! constructors.containsKey(type)) {
+			constructors.put(type, func);
 			return true;
 		}
 		return false;
@@ -155,11 +153,10 @@ public abstract class DataNodeType <T> extends NodeType {
 	 * @return a constructor function
 	 * @throws IllegalArgumentException if the type is not known
 	 */
-	@SuppressWarnings("rawtypes")
-	public static Function<String, DataNodeType> getConstructor(String type) {
+	public static Function<String, DataNodeType<?>> getConstructor(String type) {
 		if (! isRegistered(type))
 			throw new IllegalArgumentException("type '" + type + "' is unknown");
-		return conmap.get(type);
+		return constructors.get(type);
 	}
 
 
@@ -171,7 +168,7 @@ public abstract class DataNodeType <T> extends NodeType {
 	 * @return true or false
 	 */
 	public static boolean isRegistered(String type) {
-		return type == null ? false : conmap.containsKey(type);
+		return type == null ? false : constructors.containsKey(type);
 	}
 
 }

@@ -13,7 +13,7 @@ public enum Attribute {
 	/** The (lower-case) name tag. */
 	public final String tag;
 	
-	Attribute(String tag) {
+	private Attribute(String tag) {
 		this.tag = tag;
 	}
 

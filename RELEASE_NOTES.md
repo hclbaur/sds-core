@@ -2,8 +2,8 @@
 
 ## [2.6.0] - in development
 
-This is a compatibility release for sda-core 2.4.0 with some renaming and bug fixing. 
-New in this release is the support for named model groups. Also, Java 11 is required.
+This is a compatibility release for sda-core 2.4.0 with some renaming, refactoring, bug fixing
+and the addition of support for named model groups. Also, as of now, Java 11 is required.
 
 - `Moved` be.baur.sds.DataType to be.baur.sds.types.
 - `Renamed` package be.baur.sds.parsing to be.baur.sds.parser.

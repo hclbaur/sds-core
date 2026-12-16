@@ -12,7 +12,7 @@ public enum Components {
 	/** The (lower-case) name tag. */
 	public final String tag;
 	
-	Components(String tag) {
+	private Components(String tag) {
 		this.tag = tag;
 	}
 	

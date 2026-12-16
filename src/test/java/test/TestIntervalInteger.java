@@ -7,15 +7,17 @@ public final class TestIntervalInteger {
 
 	public static void main(String[] args) throws Exception {
 
+		final var constructor = DataType.INTEGER.getConstructor();
+		
 		Test t1 = new Test(s -> {
 			try {
-				return Interval.from(s, DataType.INTEGER_CONSTRUCTOR).toString();
+				return Interval.from(s, constructor).toString();
 			} catch (Exception e) {	return e.getMessage(); }
 		});
 		
 		Test t2 = new Test( (s1,s2) -> {
 			try {
-				return Interval.from(s2, DataType.INTEGER_CONSTRUCTOR).contains(DataType.INTEGER_CONSTRUCTOR.apply(s1))+"";
+				return Interval.from(s2, constructor).contains(constructor.apply(s1))+"";
 			} catch (Exception e) { return e.getMessage(); }
 		});
 		

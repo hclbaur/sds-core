@@ -23,13 +23,13 @@ public final class StringNodeType extends CharacterNodeType <String> {
 
 	@Override
 	public String getDataType() {
-		return DataType.STRING;
+		return DataType.STRING.getName();
 	}
 	
 	
 	@Override
 	public Function<String, String> getDataTypeConstructor() {
-		return DataType.STRING_CONSTRUCTOR;
+		return DataType.STRING.getConstructor();
 	}
 	
 	
