@@ -2,6 +2,7 @@ package be.baur.sds.parser;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.util.HashSet;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
@@ -58,6 +59,7 @@ public final class SDSParser implements Parser<Schema> {
 	private static final String COMPONENT_NAME_EXPECTED = "a name is expected for component '%s'";
 	//private static final String COMPONENT_NOT_ALLOWED = "component '%s' is not allowed here";
 	private static final String COMPONENT_INCOMPLETE = "component '%s' is incomplete";
+	private static final String COMPONENT_DUPLICATE = "component name '%s' is already used";
 	private static final String COMPONENT_UNKNOWN = "component '%s' is unknown";
 
 	private static final String ATTRIBUTE_NOT_SINGULAR = "attribute '%s' can occur only once";
@@ -133,9 +135,15 @@ public final class SDSParser implements Parser<Schema> {
 
 		// parse all components, and add them to the schema
 		Schema schema = new Schema();
+		HashSet<String> uniq = new HashSet<>(); // used to detect duplicate component names
 		
-		for (var node : sds.getAll(n -> ! n.isLeaf()))
+		for (var node : sds.getAll(n -> ! n.isLeaf())) { // leaf check currently redundant
+			
+			if (! uniq.add(node.getValue())) // duplicate component name
+				throw exception(node, COMPONENT_DUPLICATE, node.getValue());
+			
 			schema.add(parseComponent(node, sds, false));
+		}
 
 		return schema;
 	}
@@ -157,11 +165,8 @@ public final class SDSParser implements Parser<Schema> {
 		/*
 		 * Whatever we get must be a valid component, and contain attributes, types
 		 * and/or model groups. This method is called recursively and must deal with
-		 * every possible component. Model groups in the schema root should always have
-		 * a name (identity), so they can be referenced later. This still allows for
-		 * anonymous node type references and "any" types for backwards compatibility.
-		 * However, unnamed node type references make no sense, and unnamed any types
-		 * seem strange as well, so we should probably disallow them in the future.
+		 * every possible component. Components in the schema root should always have a
+		 * name (identity), so they can be referenced later.
 		 */
 
 		// all components must have a known name tag
@@ -169,7 +174,8 @@ public final class SDSParser implements Parser<Schema> {
 			throw exception(sds, COMPONENT_UNKNOWN, sds.getName());
 		
 		// model groups in the schema root should always have a name (identity)
-		if (sds.getParent() == root && ModelGroup.TAGS.contains(sds.getName()) && sds.getValue().isEmpty())
+		//if (sds.getParent() == root && ModelGroup.TAGS.contains(sds.getName()) && sds.getValue().isEmpty())
+		if (sds.getParent() == root && sds.getValue().isEmpty())
 			throw exception(sds, COMPONENT_NAME_EXPECTED, sds.getName());
 		
 		// global components must never a multiplicity attribute, others may have one
