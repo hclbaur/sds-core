@@ -48,7 +48,7 @@ public final class DataType<T> {
 
 	/**
 	 * The SDS date type. Any string that can be parsed with
-	 * {@link DateTimeFormatter.ISO_LOCAL_DATE} is a valid date.
+	 * {@link DateTimeFormatter#ISO_LOCAL_DATE} is a valid date.
 	 */
 	public static final DataType<LocalDate> DATE = new DataType<>("date",
 		// throws DateTimeParseException if not a valid date
@@ -57,7 +57,7 @@ public final class DataType<T> {
 
 	/**
 	 * The SDS datetime type. Any string that can be parsed with
-	 * {@link DateTimeFormatter.ISO_OFFSET_DATE_TIME} is a valid datetime.
+	 * {@link DateTimeFormatter#ISO_OFFSET_DATE_TIME} is a valid datetime.
 	 */
 	public static final DataType<ZonedDateTime> DATETIME = new DataType<>("datetime", 
 		// throws DateTimeParseException if not a valid datetime

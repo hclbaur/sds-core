@@ -32,7 +32,7 @@ C5. **Custom data-type registration mechanisms are inconsistent**
    - Registering it through `DataNodeType.register()` makes it known in the wrong direction for parser type detection.
    - The parser must use one authoritative registry or the two registries must be synchronized.
 
-C6. **`ComparableNodeType` permits a range of the wrong type**
+C6. [FIXED} **`ComparableNodeType` permits a range of the wrong type**
    - Location: `ComparableNodeType.java:47-49`
    - `setInterval(Interval<?>)` accepts intervals whose value type differs from `T`.
    - This can result in `ClassCastException` or incorrect comparisons.

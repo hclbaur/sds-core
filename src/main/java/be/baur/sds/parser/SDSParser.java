@@ -16,7 +16,6 @@ import be.baur.sds.Component;
 import be.baur.sds.DataNodeType;
 import be.baur.sds.NodeType;
 import be.baur.sds.Schema;
-import be.baur.sds.common.Interval;
 import be.baur.sds.common.NaturalInterval;
 import be.baur.sds.model.ChoiceGroup;
 import be.baur.sds.model.ModelGroup;
@@ -536,15 +535,12 @@ public final class SDSParser implements Parser<Schema> {
 		// Set the value range (only allowed on comparable types)
 		DataNode range = getAttribute(sds, Attribute.VALUE, dnt instanceof ComparableNodeType ? false : null);
 		if (range != null) {
-			var comparableType = (ComparableNodeType<?>) dnt;
-			Interval<?> interval;
 			try {	
-				interval = Interval.from(range.getValue(), comparableType.getDataTypeConstructor());
+				((ComparableNodeType<?>) dnt).setInterval(range.getValue());
 			} catch (IllegalArgumentException e) {
 				throw exception(range, 
 					ATTRIBUTE_INVALID, Attribute.VALUE.tag, range.getValue(), e.getMessage());
 			}
-			comparableType.setInterval(interval);
 		}
 		
 		return dnt;

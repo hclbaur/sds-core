@@ -39,8 +39,10 @@ public abstract class ModelGroup extends Component {
 	/**
 	 * Returns true if the supplied name is a valid group name. Group names are
 	 * internal schema identifiers so naming is less restrictive than for node
-	 * names. Currently they are validated using {@link SDS#isIdentifier} .
+	 * names.
 	 * 
+	 * @implSpec the current validation is based on {@link SDS#isIdentifier} .
+	 * @param name the name to be validated
 	 * @return true or false
 	 */
 	public static boolean isName(String name) {

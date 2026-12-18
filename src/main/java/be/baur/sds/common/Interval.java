@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  * </code>
  * </pre>
  * 
- * See also {@link NaturalInterval}.
+ * @see NaturalInterval
  */
 public final class Interval<T extends Comparable<? super T>> {
 
@@ -60,10 +60,11 @@ public final class Interval<T extends Comparable<? super T>> {
 	 * never exceed the maximum value. A null value for a limit means that the
 	 * interval is unbounded (and open) on that side.
 	 * 
-	 * @param min  the lower limit, may be null
-	 * @param max  the upper limit, may be null
+	 * @param min the lower limit, may be null
+	 * @param max the upper limit, may be null
 	 * @param type the interval type
-	 * @throws IllegalArgumentException if the lower exceeds the upper limit
+	 * @throws IllegalArgumentException if the type is invalid or the lower exceeds
+	 * the upper limit
 	 */
 	private Interval(T min, T max, int type) {
 
@@ -107,21 +108,20 @@ public final class Interval<T extends Comparable<? super T>> {
 	 * Creates an interval from a string in interval notation. This method requires
 	 * a constructor Function that accepts a string and returns a value of the type
 	 * appropriate for this interval. For example:
+	 * 
 	 * <pre>
-	 * Interval.from("[0..42]", IntegerType.VALUE_CONSTRUCTOR);
+	 * Interval.from("[0..42]", DataType.INTEGER.getConstructor());
 	 * </pre>
+	 * 
 	 * @param <T>      a value type
 	 * @param interval an interval string, not null or empty
 	 * @param func     a constructor Function accepting a string
 	 * @return an Interval
-	 * @throws IllegalArgumentException if the specified interval is invalid
+	 * @throws IllegalArgumentException if the specified interval is invalid or
+	 *                                  inappropriate for the value type
 	 */
 	public static <T extends Comparable<? super T>> Interval<T> from(String interval, Function<String, T> func) {
-		/*
-		 * This function used to accept a class and use reflection to create a value:
-		 * value = class.getConstructor(String.class).newInstance(string);
-		 * Now it uses a functional interface, and no longer depends on a string constructor.
-		 */
+
 		T min = null, max = null; // null means unbounded, or * in interval notation
 		
 		interval = (interval == null) ? "" : interval.trim();
