@@ -14,7 +14,9 @@ and the addition of support for named model groups. Also - as of now - Java 11 i
 - Closed issue #10: Nullable comparable and Boolean values are rejected.
 - Closed issue #11: Decimal validation accepts non-finite values.
 - Closed issue #12: Duplicate global names are silently accepted.
+- Closed issue #14: ComparableNodeType permits a range of the wrong type.
 - Added SDS.isIdentifier().
+- Added ComparableNodeType.setInterval(String).
 
 ## Compatibility
 
