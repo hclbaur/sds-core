@@ -113,7 +113,7 @@ public class NodeType extends AbstractNodeType {
 		if (getReference() != null)
 			node.add(new DataNode(Attribute.TYPE.tag, getReference()));
 		else if (this instanceof DataNodeType)
-			node.add(new DataNode(Attribute.TYPE.tag, ((DataNodeType<?>) this).getDataType()));
+			node.add(new DataNode(Attribute.TYPE.tag, ((DataNodeType<?>) this).getDataType().getName()));
 		
 		// render the multiplicity if not default
 		if (getMultiplicity().min != 1 || getMultiplicity().max != 1) 

@@ -1,8 +1,9 @@
 package samples.types;
 
 import java.util.Objects;
-import java.util.function.Function;
 import java.util.regex.Pattern;
+
+import be.baur.sds.types.DataType;
 
 /**
  * A {@code GMonthDay} is a local recurring calendar day without year or time
@@ -13,25 +14,20 @@ public final class GMonthDay implements Comparable<Object> {
 	
 	private static final int[] maxday = {31,29,31,30,31,30,31,31,30,31,30,31};
 
-
 	public static final GMonthDay MIN_VALUE = new GMonthDay(1,1);
 	public static final GMonthDay MAX_VALUE = new GMonthDay(12,31);
 
-	/** Name of the custom gMonthDay type. */
-	public static final String TYPE_NAME = "gMonthDay";
-	
 	/**
-	 * Function to construct a gMonthDay value from a string.
-	 * @throws IllegalArgumentException if the string cannot be converted to a GMonthDay.
+	 * A gMonthDay data type. Applying the constructor function will throw an
+	 * IllegalArgumentException if the string cannot be converted to a GMonthDay.
 	 */
-	public static final Function<String, GMonthDay> CONSTRUCTOR = s -> {
-		return GMonthDay.parse(s);
-	};
+	public static final DataType<GMonthDay> DATATYPE = new DataType<> ("gMonthDay", 
+		s -> GMonthDay.parse(s)
+	);
 	
 	
 	private final int month, day;
 
-	
 	/**
 	 * Creates a new GMonthDay from a month and a day.
 	 * 

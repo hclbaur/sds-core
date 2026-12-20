@@ -23,7 +23,6 @@ import be.baur.sds.model.SequenceGroup;
 import be.baur.sds.model.UnorderedGroup;
 import be.baur.sds.types.CharacterNodeType;
 import be.baur.sds.types.ComparableNodeType;
-import be.baur.sds.types.DataType;
 
 
 /**
@@ -217,7 +216,7 @@ public final class SDSParser implements Parser<Schema> {
 			
 			var type = getAttribute(sds, Attribute.TYPE, childComponents.isEmpty());
 			boolean isAnyType = (type == null) ? false : type.getValue().equals(AnyNodeType.NAME);
-			boolean isDataType = (type == null) ? false : DataType.isRegistered(type.getValue());
+			boolean isDataType = (type == null) ? false : DataNodeType.isRegistered(type.getValue());
 			
 			if (isAnyType) { // an any type cannot have components or attributes (except TYPE and OCCURS)
 				

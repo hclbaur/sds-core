@@ -1,7 +1,5 @@
 package be.baur.sds.types;
 
-import java.util.function.Function;
-
 /**
  * A <code>BinaryNodeType</code> defines an SDA node with a binary value in MIME
  * base64 encoding. Note that its length is counted in number of bytes rather
@@ -17,19 +15,7 @@ public final class BinaryNodeType extends CharacterNodeType <byte[]> {
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
 	public BinaryNodeType(String name) {
-		super(name);
-	}
-	
-
-	@Override
-	public String getDataType() {
-		return DataType.BINARY.getName();
-	}
-	
-	
-	@Override
-	public Function<String, byte[]> getDataTypeConstructor() {
-		return DataType.BINARY.getConstructor();
+		super(name, DataType.BINARY);
 	}
 	
 	

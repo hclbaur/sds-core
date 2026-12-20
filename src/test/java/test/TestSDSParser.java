@@ -8,7 +8,6 @@ import be.baur.sda.SDA;
 import be.baur.sds.DataNodeType;
 import be.baur.sds.Schema;
 import be.baur.sds.parser.SDSParser;
-import be.baur.sds.types.DataType;
 import samples.types.GMonthDay;
 import samples.types.GMonthDayNodeType;
 import samples.types.IBAN;
@@ -19,10 +18,8 @@ public final class TestSDSParser {
 	public static void main(String[] args) throws Exception {
 		
 		/* register custom types */
-		DataType.register(IBAN.TYPE_NAME, IBAN.CONSTRUCTOR); 
-		DataNodeType.register(IBAN.TYPE_NAME, IBANNodeType::new); 
-		DataType.register(GMonthDay.TYPE_NAME, GMonthDay.CONSTRUCTOR);
-		DataNodeType.register(GMonthDay.TYPE_NAME, GMonthDayNodeType::new);
+		DataNodeType.register(IBAN.DATATYPE.getName(), IBANNodeType::new); 
+		DataNodeType.register(GMonthDay.DATATYPE.getName(), GMonthDayNodeType::new);
 		
 		/* test parsing SDS from files and formatting back to SDS */
 		System.out.print("contacts ");

@@ -1,7 +1,5 @@
 package samples.types;
 
-import java.util.function.Function;
-
 import be.baur.sds.types.ComparableNodeType;
 
 /**
@@ -20,19 +18,7 @@ public final class GMonthDayNodeType extends ComparableNodeType <GMonthDay> {
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
 	public GMonthDayNodeType(String name) {
-		super(name);
-	}
-
-	
-	@Override
-	public String getDataType() {
-		return GMonthDay.TYPE_NAME;
-	}
-
-	
-	@Override
-	public Function<String, GMonthDay> getDataTypeConstructor() {
-		return GMonthDay.CONSTRUCTOR;
+		super(name, GMonthDay.DATATYPE);
 	}
 
 }

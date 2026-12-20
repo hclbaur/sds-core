@@ -26,6 +26,7 @@ import be.baur.sds.model.SequenceGroup;
 import be.baur.sds.model.UnorderedGroup;
 import be.baur.sds.types.CharacterNodeType;
 import be.baur.sds.types.ComparableNodeType;
+import be.baur.sds.types.DataType;
 
 /**
  * This is the default validator; used to validate SDA content against a
@@ -291,12 +292,13 @@ public abstract class Validator {
 			if (error != null) return error;
 		}
 		
-		else if (type instanceof DataNodeType) {
+		else if (type instanceof DataNodeType) { // probably a BooleanNodeType
+			
+			DataType<?> dt = type.getDataType();
 			try {
-				// probably a BooleanNodeType then
-				type.getDataTypeConstructor().apply(node.getValue());
+				dt.valueFrom(node.getValue());
 			} catch (Exception e) {
-				return error(node, INVALID_VALUE_FOR_TYPE, node.getValue(), type.getDataType(), e.getMessage());
+				return error(node, INVALID_VALUE_FOR_TYPE, node.getValue(), dt.getName(), e.getMessage());
 			}
 		}
 			
@@ -316,11 +318,12 @@ public abstract class Validator {
 		
 		int length;
 		
+		DataType<T> dt = type.getDataType();
 		try {
-			T value = (T) type.getDataTypeConstructor().apply(node.getValue());
+			T value = dt.valueFrom(node.getValue());
 			length = type.valueLength(value);
 		} catch (Exception e) {
-			return error(node, INVALID_VALUE_FOR_TYPE, node.getValue(), type.getDataType(), e.getMessage());
+			return error(node, INVALID_VALUE_FOR_TYPE, node.getValue(), dt.getName(), e.getMessage());
 		}
 		
 		// Check if the length is within the acceptable range
@@ -347,10 +350,11 @@ public abstract class Validator {
 	private static <T extends Comparable<? super T>> Error validateComparableValue(DataNode node, ComparableNodeType<T> type) {
 
 		T value;
+		DataType<T> dt = type.getDataType();
 		try {
-			value = type.getDataTypeConstructor().apply(node.getValue());
+			value = dt.valueFrom(node.getValue());
 		} catch (Exception e) {
-			return error(node, INVALID_VALUE_FOR_TYPE, node.getValue(), type.getDataType(), e.getMessage());
+			return error(node, INVALID_VALUE_FOR_TYPE, node.getValue(), dt.getName(), e.getMessage());
 		}
 		
 		Interval<T> range = type.getInterval(); 
