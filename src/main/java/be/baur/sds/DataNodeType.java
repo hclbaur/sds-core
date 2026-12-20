@@ -24,8 +24,9 @@ import be.baur.sds.types.StringNodeType;
  */
 public abstract class DataNodeType <T> extends NodeType {
 
-	private Pattern pattern = null;		// pre-compiled pattern.
-	private boolean nullable = false; 	// null-ability (if that is a word).	
+	private Pattern pattern;		    // pre-compiled pattern, default null
+	private boolean nullable; 	        // null-ability (if that is a word), default false
+	final private DataType<T> datatype; // the data type we are associated with, set once
 
 	
 	/**
@@ -34,8 +35,9 @@ public abstract class DataNodeType <T> extends NodeType {
 	 * @param name a valid node name
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
-	public DataNodeType(String name) {
+	protected DataNodeType(String name, DataType<T> type) {
 		super(name);
+		this.datatype = type;
 	}
 
 
