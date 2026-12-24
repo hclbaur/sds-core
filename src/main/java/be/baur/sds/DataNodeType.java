@@ -26,7 +26,7 @@ public abstract class DataNodeType <T> extends NodeType {
 
 	private Pattern pattern;		    // pre-compiled pattern, default null
 	private boolean nullable; 	        // null-ability (if that is a word), default false
-	final private DataType<T> datatype; // the data type we are associated with, set once
+	//final private DataType<T> datatype; // the data type we are associated with, set once
 
 	
 	/**
@@ -35,9 +35,9 @@ public abstract class DataNodeType <T> extends NodeType {
 	 * @param name a valid node name
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
-	protected DataNodeType(String name, DataType<T> type) {
+	protected DataNodeType(String name /*, DataType<T> type */) {
 		super(name);
-		this.datatype = type;
+		//this.datatype = type;
 	}
 
 
@@ -48,7 +48,11 @@ public abstract class DataNodeType <T> extends NodeType {
 	 * @return a data type, not null or empty
 	 */
 	public abstract String getDataType();
-
+	
+	// TEMPORARY!!
+	public DataType<T> getDataType2() {
+		return null;
+	}
 
 	/**
 	 * Returns a constructor function that accepts a string and returns a value
@@ -108,9 +112,6 @@ public abstract class DataNodeType <T> extends NodeType {
 	 * Register native SDS data node types.
 	 */
 	
-	// Map that holds constructor functions to produce SDS data node types
-	private static Map<String, Function<String, DataNodeType<?>>> constructors = new HashMap<>();
-	
 	static {
 		register(DataType.STRING.getName(), StringNodeType::new);
 		register(DataType.BINARY.getName(), BinaryNodeType::new);
@@ -122,6 +123,12 @@ public abstract class DataNodeType <T> extends NodeType {
 	}
 
 
+	// Map that holds all registered data types
+	private static final Map<String, DataType<?>> datatypes = new HashMap<>();
+	
+	// Map that holds all data node type constructor functions
+	private static final Map<String, Function<String, DataNodeType<?>>> constructors = new HashMap<>();
+	
 	/**
 	 * Registers a constructor function for the specified data node type. This
 	 * method returns true if a constructor was registered and false if a
@@ -133,17 +140,23 @@ public abstract class DataNodeType <T> extends NodeType {
 	 * @return true or false
 	 * @throws IllegalArgumentException if type is null or empty
 	 */
-	public static boolean register(String type, Function<String, DataNodeType<?>> func) {
+	public static void register(String type, Function<String, DataNodeType<?>> func) {
 		
 		Objects.requireNonNull(func, "constructor function must not be null");
 		if (type == null || type.isEmpty())
 			throw new IllegalArgumentException("type must not be null or empty");
+
+		DataNodeType<?> dummy = func.apply("dummy");
+		DataType<?> dt = dummy.getDataType2();
 		
-		if (! constructors.containsKey(type)) {
+		synchronized (type) {
+			
+			if (datatypes.containsKey(type))
+				throw new IllegalArgumentException("type '" + type + "' has already been registered");
+			
+			datatypes.put(type, dt);
 			constructors.put(type, func);
-			return true;
 		}
-		return false;
 	}
 
 
@@ -163,8 +176,8 @@ public abstract class DataNodeType <T> extends NodeType {
 
 
 	/**
-	 * Returns true if a data node type was registered for this specific data type,
-	 * and false otherwise.
+	 * Returns true if a data (node) type was registered for this specific data
+	 * type, and false otherwise.
 	 * 
 	 * @param type a data type
 	 * @return true or false
