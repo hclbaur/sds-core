@@ -22,14 +22,8 @@ public final class BinaryNodeType extends CharacterNodeType <byte[]> {
 	
 
 	@Override
-	public String getDataType() {
-		return DataType.BINARY.getName();
-	}
-	
-	
-	@Override
-	public Function<String, byte[]> getDataTypeConstructor() {
-		return DataType.BINARY.getConstructor();
+	public DataType<byte[]> getDataType() {
+		return DataType.BINARY;
 	}
 	
 	

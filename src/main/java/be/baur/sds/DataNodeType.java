@@ -47,7 +47,7 @@ public abstract class DataNodeType <T> extends NodeType {
 	 * 
 	 * @return a data type, not null or empty
 	 */
-	public abstract String getDataType();
+	public abstract DataType<T> getDataType();
 	
 	// TEMPORARY!!
 	public DataType<T> getDataType2() {

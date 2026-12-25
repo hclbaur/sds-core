@@ -23,14 +23,7 @@ public final class BooleanNodeType extends DataNodeType <Boolean> {
 
 
 	@Override
-	public String getDataType() {
-		return DataType.BOOLEAN.getName();
+	public DataType<Boolean> getDataType() {
+		return DataType.BOOLEAN;
 	}
-
-	
-	@Override
-	public Function<String, Boolean> getDataTypeConstructor() {
-		return DataType.BOOLEAN.getConstructor();
-	}
-
 }
