@@ -75,7 +75,7 @@ public final class DataType<T> {
 	
 	
 	/** The name of this data type. */
-	public final String name;
+	private final String name;
 	
 	/* Function to construct a value of this data type from a string. */
 	private final Function<String, T> constructor;
@@ -88,7 +88,7 @@ public final class DataType<T> {
 	 * @param constructor a function to construct a value of this data type from a
 	 *                    string, not null
 	 */
-	private DataType(String name, Function<String, T> constructor) {
+	public DataType(String name, Function<String, T> constructor) {
 		this.name = name;
 		this.constructor = constructor;
 	}

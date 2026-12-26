@@ -3,6 +3,7 @@ package samples.types;
 import java.util.function.Function;
 
 import be.baur.sds.types.ComparableNodeType;
+import be.baur.sds.types.DataType;
 
 /**
  * A <code>GMonthDayNodeType</code> defines an SDA node with temporal data (a local
@@ -25,14 +26,7 @@ public final class GMonthDayNodeType extends ComparableNodeType <GMonthDay> {
 
 	
 	@Override
-	public String getDataType() {
-		return GMonthDay.TYPE_NAME;
+	public DataType<GMonthDay> getDataType() {
+		return GMonthDay.DATATYPE;
 	}
-
-	
-	@Override
-	public Function<String, GMonthDay> getDataTypeConstructor() {
-		return GMonthDay.CONSTRUCTOR;
-	}
-
 }
