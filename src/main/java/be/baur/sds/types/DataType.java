@@ -122,6 +122,7 @@ public final class DataType<T> {
 	/**
 	 * Creates a new data type with the specified name and constructor function.
 	 * 
+	 * @implSpec the name validation is based on {@link SDS#isIdentifier}.
 	 * @param name        the name of this data type, not null or empty
 	 * @param constructor a function to create a value of this type from a string,
 	 *                    not null
@@ -132,7 +133,7 @@ public final class DataType<T> {
 		this.constructor = Objects.requireNonNull(constructor, "constructor function must not be null");
 		
 		if (! SDS.isIdentifier(name))
-			throw new IllegalArgumentException("invalid name '" + name + "' for a data type");
+			throw new IllegalArgumentException("invalid name (" + name + ") for a data type");
 		this.name = name;
 	}
 
@@ -148,7 +149,7 @@ public final class DataType<T> {
 
 
 	/**
-	 * Returns the constructor function to create a value of this type from a
+	 * Returns the constructor function that creates a value of this type from a
 	 * string. When applied, the function may throw a {@code RuntimeException} if a
 	 * valid value cannot be constructed.
 	 *
@@ -160,8 +161,9 @@ public final class DataType<T> {
 	
 	
 	/**
-	 * Returns a value of this type created from a string input.
+	 * Returns a value of this type created from a string.
 	 *
+	 * @param s a string to be converted
 	 * @return a value of this type, not null
 	 * @throws RuntimeException if a valid value cannot be constructed
 	 */

@@ -20,7 +20,8 @@ public abstract class ComparableNodeType<T extends Comparable<? super T>> extend
 	 * Creates a comparable node type with the specified name. The default interval
 	 * is {@code (*..*)}, which means any value of the appropriate type is allowed.
 	 * 
-	 * @param name a valid node name
+	 * @param name     a valid node name
+	 * @param datatype a data type, not null
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
 	@SuppressWarnings("unchecked")

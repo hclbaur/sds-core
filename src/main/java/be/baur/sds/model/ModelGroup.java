@@ -41,7 +41,7 @@ public abstract class ModelGroup extends Component {
 	 * internal schema identifiers so naming is less restrictive than for node
 	 * names.
 	 * 
-	 * @implSpec the current validation is based on {@link SDS#isIdentifier} .
+	 * @implSpec the current validation is based on {@link SDS#isIdentifier}.
 	 * @param name the name to be validated
 	 * @return true or false
 	 */
