@@ -1,7 +1,5 @@
 package be.baur.sds.types;
 
-import java.util.function.Function;
-
 /**
  * A <code>IntegerNodeType</code> defines an SDA node with an integer value.
  */
@@ -15,19 +13,7 @@ public final class IntegerNodeType extends ComparableNodeType <Integer> {
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
 	public IntegerNodeType(String name) {
-		super(name);
-	}
-
-
-	@Override
-	public String getDataType() {
-		return DataType.INTEGER.getName();
-	}
-
-
-	@Override
-	public Function<String, Integer> getDataTypeConstructor() {
-		return DataType.INTEGER.getConstructor();
+		super(name, DataType.INTEGER);
 	}
 
 }

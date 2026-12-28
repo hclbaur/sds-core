@@ -1,7 +1,5 @@
 package samples.types;
 
-import java.util.function.Function;
-
 import be.baur.sds.types.CharacterNodeType;
 
 
@@ -21,19 +19,7 @@ public final class IBANNodeType extends CharacterNodeType <IBAN> {
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
 	public IBANNodeType(String name) {
-		super(name);
-	}
-	
-
-	@Override
-	public String getDataType() {
-		return IBAN.TYPE_NAME;
-	}
-	
-	
-	@Override
-	public Function<String, IBAN> getDataTypeConstructor() {
-		return IBAN.CONSTRUCTOR;
+		super(name, IBAN.DATATYPE);
 	}
 	
 	

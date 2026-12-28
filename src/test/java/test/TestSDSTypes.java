@@ -2,7 +2,7 @@ package test;
 
 import java.util.function.BiFunction;
 
-import be.baur.sds.types.DataType;
+import be.baur.sds.DataNodeType;
 
 public final class TestSDSTypes {
 
@@ -10,7 +10,7 @@ public final class TestSDSTypes {
 		
 		BiFunction<String, String, String> bifun = (value,type) -> {
 			try {
-				Object o = DataType.getConstructor(type).apply(value);
+				Object o = DataNodeType.getDataType(type).getConstructor().apply(value);
 				return type.equals("binary") ? new String((byte[])o) : o.toString();
 			} catch (Exception e) {
 				return e.getLocalizedMessage();

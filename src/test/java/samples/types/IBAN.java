@@ -2,8 +2,9 @@ package samples.types;
 
 import java.math.BigInteger;
 import java.util.Objects;
-import java.util.function.Function;
 import java.util.regex.Pattern;
+
+import be.baur.sds.types.DataType;
 
 /**
  * An {@code IBAN} is an International Bank Account Number, following ISO
@@ -25,17 +26,14 @@ public final class IBAN {
 	private static final Pattern pattern = Pattern.compile("[A-Z]{2}\\d{2}[A-Z0-9]{1,30}");
 	private static final BigInteger BI97 = BigInteger.valueOf(97);
 	
-
-	/** Name of the custom IBAN type. */
-	public static final String TYPE_NAME = "IBAN";
 	
 	/**
-	 * Function to construct a IBAN value from a string.
-	 * @throws IllegalArgumentException if the string cannot be converted to an IBAN.
+	 * An IBAN data type. Applying the constructor function will throw an
+	 * IllegalArgumentException if the string cannot be converted to an IBAN.
 	 */
-	public static final Function<String, IBAN> CONSTRUCTOR = s -> {
-		return IBAN.parse(s);
-	};
+	public static final DataType<IBAN> DATATYPE = new DataType<> ("IBAN", 
+		s -> IBAN.parse(s)
+	);
 	
 	
 	/**

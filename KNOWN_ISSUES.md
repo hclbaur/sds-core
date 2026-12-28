@@ -26,7 +26,7 @@ C4. [FIXED] **Duplicate global names are silently accepted**
    - References may resolve to an arbitrary/last matching declaration, making parser behavior ambiguous.
    - Reject duplicate global type or group names at schema parse time.
 
-C5. **Custom data-type registration mechanisms are inconsistent**
+C5. [FIXED] **Custom data-type registration mechanisms are inconsistent**
    - Location: `DataType.java:139-150`, `DataNodeType.java:135-147`, `SDSParser.java:171-183`
    - Registering a custom type through `DataType.register()` makes it known to `DataType` but not `DataNodeType`.
    - Registering it through `DataNodeType.register()` makes it known in the wrong direction for parser type detection.
@@ -52,7 +52,7 @@ H1. **User-provided regex patterns may cause catastrophic backtracking**
    - Invalid or untrusted schemas can therefore introduce CPU-exhaustion/ReDoS behavior.
    - Document the trust requirement or impose timeout/complexity restrictions; Java’s standard regex engine provides no built-in timeout.
 
-H2. **Public static registries are not thread-safe**
+H2. [FIXED] **Public static registries are not thread-safe**
    - Location: `DataType.java:115-150`, `DataNodeType.java:109-147`
    - Both registries use unsynchronized `HashMap` implementations.
    - Concurrent registration or lookup can corrupt internal state or produce nondeterministic results.
@@ -77,7 +77,7 @@ M1. **Javadoc contains incorrect or incomplete documentation**
     - Private constructor documentation uses `/* ... */`, so parameters and throws are absent from generated Javadoc.
     - `ChoiceGroup` examples, `NaturalInterval`, and `Interval` should be reviewed for `@return` and `@throws` completeness.
 
-M2. **Public API is too permissive in interval setters**
+M2. [FIXED] **Public API is too permissive in interval setters**
     - Location: `ComparableNodeType.java:47-49`
     - The wildcard interval parameter weakens compile-time type safety.
     - See finding C6.

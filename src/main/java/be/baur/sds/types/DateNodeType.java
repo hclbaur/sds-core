@@ -1,7 +1,6 @@
 package be.baur.sds.types;
 
 import java.time.LocalDate;
-import java.util.function.Function;
 
 /**
  * A <code>DateNodeType</code> defines an SDA node with a temporal value (a calendar
@@ -17,19 +16,7 @@ public final class DateNodeType extends ComparableNodeType <LocalDate> {
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
 	public DateNodeType(String name) {
-		super(name);
-	}
-	
-
-	@Override
-	public String getDataType() {
-		return DataType.DATE.getName();
-	}
-	
-
-	@Override
-	public Function<String, LocalDate> getDataTypeConstructor() {
-		return DataType.DATE.getConstructor();
+		super(name, DataType.DATE);
 	}
 
 }

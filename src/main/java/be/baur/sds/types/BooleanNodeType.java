@@ -1,7 +1,5 @@
 package be.baur.sds.types;
 
-import java.util.function.Function;
-
 import be.baur.sds.DataNodeType;
 
 /**
@@ -18,19 +16,7 @@ public final class BooleanNodeType extends DataNodeType <Boolean> {
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
 	public BooleanNodeType(String name) {
-		super(name);
-	}
-
-
-	@Override
-	public String getDataType() {
-		return DataType.BOOLEAN.getName();
-	}
-
-	
-	@Override
-	public Function<String, Boolean> getDataTypeConstructor() {
-		return DataType.BOOLEAN.getConstructor();
+		super(name, DataType.BOOLEAN);
 	}
 
 }

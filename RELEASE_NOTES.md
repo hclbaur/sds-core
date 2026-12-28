@@ -7,6 +7,7 @@ and the addition of support for named model groups. Also - as of now - Java 11 i
 
 - `Moved` be.baur.sds.DataType to be.baur.sds.types.
 - `Changed` components in the schema root must have a name.
+- `Changed` instantiation and static registry of Data(Node)Type.
 - `Renamed` package be.baur.sds.parsing to be.baur.sds.parser.
 - `Renamed` Component.set/getGlobalType() to set/getReference.
 - Closed issue #8: Incorrect length limits in validation error messages.
@@ -14,6 +15,7 @@ and the addition of support for named model groups. Also - as of now - Java 11 i
 - Closed issue #10: Nullable comparable and Boolean values are rejected.
 - Closed issue #11: Decimal validation accepts non-finite values.
 - Closed issue #12: Duplicate global names are silently accepted.
+- Closed issue #13: Custom data-type registration mechanisms are inconsistent.
 - Closed issue #14: ComparableNodeType permits a range of the wrong type.
 - Added SDS.isIdentifier().
 - Added ComparableNodeType.setInterval(String).

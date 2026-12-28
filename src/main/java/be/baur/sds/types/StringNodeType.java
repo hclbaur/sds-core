@@ -1,7 +1,5 @@
 package be.baur.sds.types;
 
-import java.util.function.Function;
-
 /**
  * A <code>StringNodeType</code> defines an SDA node with a string value. This is
  * the most basic type of all, without restrictions on the value; any string is a
@@ -17,19 +15,8 @@ public final class StringNodeType extends CharacterNodeType <String> {
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
 	public StringNodeType(String name) {
-		super(name); setNullable(true);
-	}
-
-
-	@Override
-	public String getDataType() {
-		return DataType.STRING.getName();
-	}
-	
-	
-	@Override
-	public Function<String, String> getDataTypeConstructor() {
-		return DataType.STRING.getConstructor();
+		super(name, DataType.STRING); 
+		setNullable(true);
 	}
 	
 	

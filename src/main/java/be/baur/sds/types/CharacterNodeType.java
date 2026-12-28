@@ -20,11 +20,12 @@ public abstract class CharacterNodeType <T> extends DataNodeType <T> {
 	/**
 	 * Creates a character node type with the specified name.
 	 * 
-	 * @param name a valid node name
+	 * @param name     a valid node name
+	 * @param datatype a data type, not null
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
-	public CharacterNodeType(String name) {
-		super(name);
+	public CharacterNodeType(String name, DataType<T> datatype) {
+		super(name, datatype);
 	}
 
 

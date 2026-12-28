@@ -1,7 +1,6 @@
 package be.baur.sds.types;
 
 import java.time.ZonedDateTime;
-import java.util.function.Function;
 
 /**
  * A <code>DateTimeNodeType</code> defines an SDA node with a temporal value (a
@@ -17,19 +16,7 @@ public final class DateTimeNodeType extends ComparableNodeType <ZonedDateTime> {
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
 	public DateTimeNodeType(String name) {
-		super(name);
-	}
-
-
-	@Override
-	public String getDataType() {
-		return DataType.DATETIME.getName();
-	}
-
-
-	@Override
-	public Function<String, ZonedDateTime> getDataTypeConstructor() {
-		return DataType.DATETIME.getConstructor();
+		super(name, DataType.DATETIME);
 	}
 
 }

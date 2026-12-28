@@ -1,8 +1,8 @@
 package be.baur.sds;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 
@@ -20,45 +20,40 @@ import be.baur.sds.types.StringNodeType;
  * This abstract class defines a generic SDA node type with a value. It is
  * extended by the data node types that implement various data types:
  * {@code StringNodeType}, {@code IntegerNodeType}, {@code BooleanNodeType},
- * etc. In addition, it has static methods for registration of these types.
+ * etc. In addition, it has static methods for registration and lookup.
+ * 
+ * A {@code DataNodeType} is intrinsically linked to a {@link DataType}
+ * which may be one of the built-in SDS data types, or a custom one.
  */
 public abstract class DataNodeType <T> extends NodeType {
 
-	private Pattern pattern = null;		// pre-compiled pattern.
-	private boolean nullable = false; 	// null-ability (if that is a word).	
+	private Pattern pattern;		    // pre-compiled pattern, default null
+	private boolean nullable; 	        // null-ability (if that is a word), default false
+	final private DataType<T> datatype; // the data type we are associated with, set once
 
 	
 	/**
-	 * Creates a type that defines a node with the specified name.
+	 * Creates a type that defines a node with the specified name and 
+	 * a value of the specified data type.
 	 * 
 	 * @param name a valid node name
+	 * @param datatype a data type, not null
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
-	public DataNodeType(String name) {
+	protected DataNodeType(String name, DataType<T> datatype) {
 		super(name);
+		this.datatype = Objects.requireNonNull(datatype, "data type must not be null");
 	}
 
 
 	/**
-	 * Returns the name of the data type for a node of this type, e.g. "string",
-	 * "integer", "boolean", etc.
+	 * Returns the data type for a node of this type.
 	 * 
 	 * @return a data type, not null or empty
 	 */
-	public abstract String getDataType();
-
-
-	/**
-	 * Returns a constructor function that accepts a string and returns a value
-	 * appropriate for a node of this type.
-	 * <p>
-	 * Note: when applied, the function may throw an exception if the argument is
-	 * not within the lexical space for this type (e.g. when the supplied string
-	 * cannot be converted to a valid value).
-	 * 
-	 * @return a constructor function
-	 */
-	public abstract Function<String, T> getDataTypeConstructor();
+	public final DataType<T> getDataType() {
+		return datatype;
+	}
 
 
 	/**
@@ -100,75 +95,100 @@ public abstract class DataNodeType <T> extends NodeType {
 	public void setNullable(boolean nullable) {
 		this.nullable = nullable;
 	}
+
+	
+	// registry related code below this line
 	
 	
 	/*
-	 * Register native SDS data node types.
+	 * Helper class to register a data type and a data node type constructor
+	 * function as a single object.
 	 */
-	
-	// Map that holds constructor functions to produce SDS data node types
-	private static Map<String, Function<String, DataNodeType<?>>> constructors = new HashMap<>();
-	
-	static {
-		register(DataType.STRING.getName(), StringNodeType::new);
-		register(DataType.BINARY.getName(), BinaryNodeType::new);
-		register(DataType.INTEGER.getName(), IntegerNodeType::new);
-		register(DataType.DECIMAL.getName(), DecimalNodeType::new);
-		register(DataType.DATE.getName(), DateNodeType::new);
-		register(DataType.DATETIME.getName(), DateTimeNodeType::new);
-		register(DataType.BOOLEAN.getName(), BooleanNodeType::new);
+	private static final class RegisteredType {
+		private final DataType<?> dataType;
+		private final Function<String, DataNodeType<?>> constructor;
+
+		private RegisteredType(DataType<?> dataType,
+				Function<String, DataNodeType<?>> constructor) {
+			this.dataType = dataType;
+			this.constructor = constructor;
+		}
 	}
 
+	// map that holds all registered entries
+	private static final Map<String, RegisteredType> registry = new ConcurrentHashMap<>();
+	
+	// register native SDS data node types
+	static {
+		register(StringNodeType::new);
+		register(BinaryNodeType::new);
+		register(IntegerNodeType::new);
+		register(DecimalNodeType::new);
+		register(DateNodeType::new);
+		register(DateTimeNodeType::new);
+		register(BooleanNodeType::new);
+	}
 
+	
 	/**
-	 * Registers a constructor function for the specified data node type. This
-	 * method returns true if a constructor was registered and false if a
-	 * constructor was already registered for this type. The type and function must
-	 * not be null.
+	 * Registers the constructor function for a data node type and its associated
+	 * data type. An exception is thrown if a data type with the same name was
+	 * already registered.
 	 * 
-	 * @param type the data type, not null or empty
 	 * @param func a data node type constructor function, not null
-	 * @return true or false
-	 * @throws IllegalArgumentException if type is null or empty
+	 * @throws IllegalArgumentException if the date type was already registered
 	 */
-	public static boolean register(String type, Function<String, DataNodeType<?>> func) {
+	public static void register(Function<String, DataNodeType<?>> func) {
 		
 		Objects.requireNonNull(func, "constructor function must not be null");
-		if (type == null || type.isEmpty())
-			throw new IllegalArgumentException("type must not be null or empty");
 		
-		if (! constructors.containsKey(type)) {
-			constructors.put(type, func);
-			return true;
-		}
-		return false;
+		// instantiate a a dummy node type to get to the associated data type
+		DataType<?> dt = func.apply("dummy").getDataType();
+		String name = dt.getName();
+		
+		RegisteredType existing = registry.putIfAbsent(name, new RegisteredType(dt, func));
+		if (existing != null)
+			throw new IllegalArgumentException("type '" + name + "' is already registered");
 	}
-
 
 	/**
 	 * Returns a constructor function for the specified data node type, or throws an
 	 * exception if the type is unknown (e.g. if it has not been registered).
 	 * 
-	 * @param type a data type
+	 * @param name the name of the data type
 	 * @return a constructor function
 	 * @throws IllegalArgumentException if the type is not known
 	 */
-	public static Function<String, DataNodeType<?>> getConstructor(String type) {
-		if (! isRegistered(type))
-			throw new IllegalArgumentException("type '" + type + "' is unknown");
-		return constructors.get(type);
+	public static Function<String, DataNodeType<?>> getConstructor(String name) {
+		if (! isRegistered(name))
+			throw new IllegalArgumentException("type '" + name + "' is unknown");
+		return registry.get(name).constructor;
+	}
+	
+	
+	/**
+	 * Returns a registered data type, or throws an exception if the type is unknown
+	 * (e.g. if it has not been registered).
+	 * 
+	 * @param name the name of the data type
+	 * @return a data type
+	 * @throws IllegalArgumentException if the type is not known
+	 */
+	public static DataType<?> getDataType(String name) {
+		if (! isRegistered(name))
+			throw new IllegalArgumentException("type '" + name + "' is unknown");
+		return registry.get(name).dataType;
 	}
 
 
 	/**
-	 * Returns true if a data node type was registered for this specific data type,
-	 * and false otherwise.
+	 * Returns true if a specific type is already registered, and false otherwise.
 	 * 
-	 * @param type a data type
+	 * @param name the name of the data type
 	 * @return true or false
 	 */
-	public static boolean isRegistered(String type) {
-		return type == null ? false : constructors.containsKey(type);
+	public static boolean isRegistered(String name) {
+		return name == null ? false : registry.containsKey(name);
 	}
 
 }
