@@ -18,8 +18,7 @@ public abstract class ComparableNodeType<T extends Comparable<? super T>> extend
 
 
 	/**
-	 * Creates a comparable node type with the specified name. The default interval
-	 * is {@code (*..*)}, which means any value of the appropriate type is allowed.
+	 * Creates a comparable node type with the specified name.
 	 * 
 	 * @param name     a valid node name
 	 * @param datatype a data type, not null
@@ -28,13 +27,13 @@ public abstract class ComparableNodeType<T extends Comparable<? super T>> extend
 	@SuppressWarnings("unchecked")
 	public ComparableNodeType(String name, DataType<T> datatype) {
 		super(name, datatype);
-		// this is a safe cast because Interval.MIN_TO_MAX can be cast to any type
-		this.interval = (Interval<T>) Interval.MIN_TO_MAX; // default interval is (*..*)
+		// this is a safe cast because this constant can be cast to any type
+		this.interval = (Interval<T>) Interval.MIN_TO_MAX; // entire value space
 	}
 	
 	
 	/**
-	 * Returns the interval of allowed values; the default value is {@code (*..*)}.
+	 * Returns the interval of allowed values.
 	 * 
 	 * @return an interval, never null
 	 */

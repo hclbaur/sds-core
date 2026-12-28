@@ -37,7 +37,12 @@ public final class Interval<T extends Comparable<? super T>> {
 	public final static int RIGHT_OPEN 	= 	0b01;
 	public final static int OPEN 		= 	0b11;
 	
-	/** All values in the range minus infinity to infinity, e.g. {@code (*..*)}. */
+	/**
+	 * The interval that includes all values from the given value space. Note that
+	 * this does not necessarily mean the interval is unbounded or that * means
+	 * infinity. There may still be lower and upper limits, if not inherent to the
+	 * given data type, then most likely as imposed by the actual implementation.
+	 */
 	public static final Interval<?> MIN_TO_MAX = new Interval<>(null, null, OPEN);
 	
 	// Private pre-compiled pattern to match an interval notation
@@ -55,16 +60,16 @@ public final class Interval<T extends Comparable<? super T>> {
 	public final int type;
 
 
-	/*
+	/**
 	 * Creates an interval from two limit points and a type. The minimum should
 	 * never exceed the maximum value. A null value for a limit means that the
 	 * interval is unbounded (and open) on that side.
 	 * 
-	 * @param min the lower limit, may be null
-	 * @param max the upper limit, may be null
+	 * @param min  the lower limit, may be null
+	 * @param max  the upper limit, may be null
 	 * @param type the interval type
 	 * @throws IllegalArgumentException if the type is invalid or the lower exceeds
-	 * the upper limit
+	 *                                  the upper limit
 	 */
 	private Interval(T min, T max, int type) {
 
@@ -97,7 +102,7 @@ public final class Interval<T extends Comparable<? super T>> {
 		
 		if (min == null && max == null) {
 			@SuppressWarnings("unchecked")
-			var interval = (Interval<T>) MIN_TO_MAX; // safe
+			var interval = (Interval<T>) MIN_TO_MAX; // safe, can be cast to any type
 			return interval;
 		}
 		return new Interval<T>(min, max, type);
