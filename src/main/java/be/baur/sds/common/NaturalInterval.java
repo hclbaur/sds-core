@@ -38,7 +38,7 @@ public final class NaturalInterval {
 	public final int max;
 
 
-	/*
+	/**
 	 * Creates an interval from two integer limits. The minimum limit should never
 	 * exceed the maximum limit, and neither can be negative.
 	 * 

@@ -36,11 +36,10 @@ public final class ChoiceGroup extends ModelGroup {
 	 * optional. For example, given a schema like
 	 * 
 	 * <pre>
-	 * node {
-	 *     name "person"
+	 * node "person" {
 	 *     choice { 
-	 *         node { name "firstname" type "string" occurs "0..1" } 
-	 *         node { name "lastname" type "string" } 
+	 *         node "firstname" { type "string" occurs "0..1" } 
+	 *         node "lastname" { type "string" } 
 	 *     }
 	 * }
 	 * </pre>

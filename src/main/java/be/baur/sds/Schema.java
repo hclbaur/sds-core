@@ -77,9 +77,9 @@ public final class Schema extends AbstractNode<Component> {
 
 
 	/**
-	 * Verifies this schema. This method can be used to to validate a schema that
-	 * was not created by the {@code SDSParser}. This method returns nothing but
-	 * throws an {@code SDSParseException} if the schema is not valid.
+	 * Verifies this schema. This method can be used to validate a schema that was
+	 * not created by the {@code SDSParser}. This method returns nothing but throws
+	 * an {@code SDSParseException} if the schema is not valid.
 	 * 
 	 * @throws SDSParseException if an SDS parse exception occurs
 	 */
