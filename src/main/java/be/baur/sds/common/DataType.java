@@ -1,4 +1,4 @@
-package be.baur.sds.types;
+package be.baur.sds.common;
 
 import java.time.LocalDate;
 import java.time.ZonedDateTime;

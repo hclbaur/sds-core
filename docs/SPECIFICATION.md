@@ -9,7 +9,7 @@
 		- [Component](#component)
 		- [AbstractNodeType](#abstractnodetype)
 		- [NodeType](#nodetype)
-		- [DataNodeType](#datanodetypet)
+		- [DataNodeType](#datanodetype-t)
 		- [AnyNodeType](#anynodetype)
 		- [Schema](#schema)
 	- [Model groups](#model-groups)
@@ -31,7 +31,7 @@ The following grammar is an attempt to describe SDS in EBNF notation, with a few
     <b>foo</b> <b>bar</b> == <b>foo</b>, [ ? white space characters ? ], <b>bar</b>
 </pre>
 
-Second, I am using ? and + for at most once and at least once occurrence, and * for zero or more repetitions:
+Second, I use `?` for zero or one occurrence, `+` for one or more occurrences, and `*` for zero or more repetitions:
 
 <pre>
     <b>foo</b>? <b>bar</b>+ <b>baz</b>* == [ <b>foo</b> ] <b>bar</b> { <b>bar</b> } { <b>baz</b> }
@@ -47,7 +47,7 @@ With that in mind, this would be it (if at all I got it right):
 
 <pre>
 
-<b>sds</b> = 'schema'  '{'  <b>node_type</b>+  '}' ;
+<b>sds</b> = 'schema' '{' <b>component</b>+ '}' ;
 
 <b>node_type</b> = <b>node</b>  '{'  < <b>data_type</b> | ( <b>data_type</b>? <b>component</b>+ ) >  '}' ;
 
@@ -61,14 +61,16 @@ With that in mind, this would be it (if at all I got it right):
 
 <b>model_group</b> = <b>choice_group</b> | <b>sequence_group</b> | <b>unordered_group</b> ;
 
-<b>choice_group</b> = 'choice'  '{'  < <b>occurs</b>? <b>component</b> <b>component</b>+ >  '}' ;
+<b>choice_group</b> = 'choice' ( '"', <b>group_name</b>, '"' )? '{' < <b>occurs</b>? <b>component</b> <b>component</b>+ > '}' ;
 
-<b>sequence_group</b> = 'group'  '{'  < <b>occurs</b>? <b>component</b> <b>component</b>+ >  '}' ;
+<b>sequence_group</b> = 'group' ( '"', <b>group_name</b>, '"' )? '{' < <b>occurs</b>? <b>component</b> <b>component</b>+ > '}' ;
 
-<b>unordered_group</b> = 'unordered'  '{'  < <b>occurs</b>? <b>component</b> <b>component</b>+ >  '}' ;
+<b>unordered_group</b> = 'unordered' ( '"', <b>group_name</b>, '"' )? '{' < <b>occurs</b>? <b>component</b> <b>component</b>+ > '}' ;
 
 <b>node</b> = 'node'  '"', <b>tag</b>, '"' ;
 <b>tag</b> = ? a valid SDA node name (refer to SDA specification) ? ;
+
+<b>group_name</b> = ? a valid SDS identifier (see SDS.isIdentifier) ? ;
 
 <b>occurs</b> = 'occurs' '"', <b>cardinality</b>, '"' ;
 <b>cardinality</b> = ? cardinality in natural interval notation ? ;
@@ -95,7 +97,7 @@ With that in mind, this would be it (if at all I got it right):
 
 ### In words
 
-An SDS document consists of a single schema node, which contains (global) node types. A node type may consist of a data type and/or "components" (at least either one) where a component is another node type, a type reference, a type of any (undefined) content or a model group. A model group is a choice - or (unordered) group - of two or more components. 
+An SDS document consists of a single schema node containing one or more global components. A global component is a named node type or named model group; nested components may also be type references or unnamed any-node types. An SDS node type may consist of a data type and/or components (at least either one). A component is another node type, a type reference, an any (undefined) content node, or a model group. A model group is a choice, sequence, or unordered group of two or more components. 
 
 A data type is either a character type (string or binary) with an optional facet restricting length, or a comparable type (integer, decimal, date or datetime) with an optional value facet, or a boolean type. Note that this does not take into account user defined type extensions. All data types support a pattern facet to restrict lexical representation and a facet to specify nullability.
 
@@ -162,7 +164,7 @@ classDiagram
         +NAME
         +isNamed()
         +getTypeName()
-        +setTypeName(name)
+        #setTypeName(name)
     }
 
     class NodeType {
@@ -176,17 +178,21 @@ classDiagram
 
     class DataNodeType~T~ {
         +getDataType()
-        +getDataTypeConstructor()
         +getPattern()
         +setPattern(pattern)
         +isNullable()
         +setNullable(nullable)
-        +register(type, func)
-        +getConstructor(type)
-        +isRegistered(type)
+        +register(func)
+        +getConstructor(name)
+        +getDataType(name)
+        +isRegistered(name)
     }
 
     class ModelGroup {
+        +getGroupName()
+        +setGroupName(name)
+        +nodes()
+        +isParent()
         +minOccurs()
         +toSDA()
     }
@@ -307,7 +313,7 @@ It contains custom logic for effective minimum-occurrence semantics: if at least
 
 ### `UnorderedGroup`
 
-An unordered group allows multiple child components to appear in any order. It is useful when order is irrelevant semantically but all components are still required as a set.
+An unordered group allows the child components to appear in any order. The multiplicity of every child component is still respected, so components may be optional or repeatable according to their own occurrence constraints.
 
 ## Relationship summary
 

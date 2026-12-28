@@ -5,7 +5,7 @@
 This is a compatibility release for sda-core 2.4.0 with some renaming, re-factoring, bug fixing
 and the addition of support for named model groups. Also - as of now - Java 11 is required.
 
-- `Moved` be.baur.sds.DataType to be.baur.sds.types.
+- `Moved` be.baur.sds.DataType to be.baur.sds.common.
 - `Changed` components in the schema root must have a name.
 - `Changed` instantiation and static registry of Data(Node)Type.
 - `Renamed` package be.baur.sds.parsing to be.baur.sds.parser.

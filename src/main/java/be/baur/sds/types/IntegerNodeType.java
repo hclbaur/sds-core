@@ -1,5 +1,7 @@
 package be.baur.sds.types;
 
+import be.baur.sds.common.DataType;
+
 /**
  * A <code>IntegerNodeType</code> defines an SDA node with an integer value.
  */

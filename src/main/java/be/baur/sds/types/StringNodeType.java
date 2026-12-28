@@ -1,5 +1,7 @@
 package be.baur.sds.types;
 
+import be.baur.sds.common.DataType;
+
 /**
  * A <code>StringNodeType</code> defines an SDA node with a string value. This is
  * the most basic type of all, without restrictions on the value; any string is a

@@ -1,6 +1,7 @@
 package be.baur.sds.types;
 
 import be.baur.sds.DataNodeType;
+import be.baur.sds.common.DataType;
 
 /**
  * A <code>BooleanNodeType</code> defines an SDA node with a boolean value

@@ -3,6 +3,7 @@ package be.baur.sds.types;
 import java.util.Objects;
 
 import be.baur.sds.DataNodeType;
+import be.baur.sds.common.DataType;
 import be.baur.sds.common.Interval;
 
 /**

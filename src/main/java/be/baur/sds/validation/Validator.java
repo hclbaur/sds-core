@@ -18,6 +18,7 @@ import be.baur.sds.Component;
 import be.baur.sds.DataNodeType;
 import be.baur.sds.NodeType;
 import be.baur.sds.Schema;
+import be.baur.sds.common.DataType;
 import be.baur.sds.common.Interval;
 import be.baur.sds.common.NaturalInterval;
 import be.baur.sds.model.ChoiceGroup;
@@ -26,7 +27,6 @@ import be.baur.sds.model.SequenceGroup;
 import be.baur.sds.model.UnorderedGroup;
 import be.baur.sds.types.CharacterNodeType;
 import be.baur.sds.types.ComparableNodeType;
-import be.baur.sds.types.DataType;
 
 /**
  * This is the default validator; used to validate SDA content against a

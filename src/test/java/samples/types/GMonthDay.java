@@ -3,7 +3,7 @@ package samples.types;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-import be.baur.sds.types.DataType;
+import be.baur.sds.common.DataType;
 
 /**
  * A {@code GMonthDay} is a local recurring calendar day without year or time

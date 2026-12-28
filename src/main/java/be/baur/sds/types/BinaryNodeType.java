@@ -1,5 +1,7 @@
 package be.baur.sds.types;
 
+import be.baur.sds.common.DataType;
+
 /**
  * A <code>BinaryNodeType</code> defines an SDA node with a binary value in MIME
  * base64 encoding. Note that its length is counted in number of bytes rather

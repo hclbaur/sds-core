@@ -6,9 +6,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 
+import be.baur.sds.common.DataType;
 import be.baur.sds.types.BinaryNodeType;
 import be.baur.sds.types.BooleanNodeType;
-import be.baur.sds.types.DataType;
 import be.baur.sds.types.DateNodeType;
 import be.baur.sds.types.DateTimeNodeType;
 import be.baur.sds.types.DecimalNodeType;

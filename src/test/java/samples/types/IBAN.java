@@ -4,7 +4,7 @@ import java.math.BigInteger;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-import be.baur.sds.types.DataType;
+import be.baur.sds.common.DataType;
 
 /**
  * An {@code IBAN} is an International Bank Account Number, following ISO

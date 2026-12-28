@@ -2,6 +2,8 @@ package be.baur.sds.types;
 
 import java.time.LocalDate;
 
+import be.baur.sds.common.DataType;
+
 /**
  * A <code>DateNodeType</code> defines an SDA node with a temporal value (a calendar
  * date without time zone).

@@ -1,5 +1,7 @@
 package be.baur.sds.types;
 
+import be.baur.sds.common.DataType;
+
 /**
  * A <code>DecimalNodeType</code> defines an SDA node with a decimal value.
  */
