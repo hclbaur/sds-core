@@ -33,14 +33,16 @@ public abstract class DataNodeType <T> extends NodeType {
 
 	
 	/**
-	 * Creates a type that defines a node with the specified name and data type.
+	 * Creates a type that defines a node with the specified name and 
+	 * a value of the specified data type.
 	 * 
 	 * @param name a valid node name
+	 * @param datatype a data type, not null
 	 * @throws IllegalArgumentException if the name is invalid
 	 */
 	protected DataNodeType(String name, DataType<T> datatype) {
 		super(name);
-		this.datatype = datatype;
+		this.datatype = Objects.requireNonNull(datatype, "data type must not be null");
 	}
 
 
@@ -103,41 +105,39 @@ public abstract class DataNodeType <T> extends NodeType {
 	
 	// register native SDS data node types
 	static {
-		register(DataType.STRING.getName(), StringNodeType::new);
-		register(DataType.BINARY.getName(), BinaryNodeType::new);
-		register(DataType.INTEGER.getName(), IntegerNodeType::new);
-		register(DataType.DECIMAL.getName(), DecimalNodeType::new);
-		register(DataType.DATE.getName(), DateNodeType::new);
-		register(DataType.DATETIME.getName(), DateTimeNodeType::new);
-		register(DataType.BOOLEAN.getName(), BooleanNodeType::new);
+		register(StringNodeType::new);
+		register(BinaryNodeType::new);
+		register(IntegerNodeType::new);
+		register(DecimalNodeType::new);
+		register(DateNodeType::new);
+		register(DateTimeNodeType::new);
+		register(BooleanNodeType::new);
 	}
 
 	
 	/**
-	 * Registers a constructor function for a specified data node type. The type
-	 * parameter is the name of the associated data type, e.g. "string", "integer",
-	 * "boolean", etc. An exception is thrown if the name is not allowed or is
-	 * already bound to a registered data type.
+	 * Registers a constructor function for a specified data node type and its
+	 * associated data type. An exception is thrown if a data type with the same
+	 * name was already registered.
 	 * 
-	 * @param type the name of the data type, not null or empty
 	 * @param func a data node type constructor function, not null
-	 * @throws IllegalArgumentException if the type is not allowed or already used
+	 * @throws IllegalArgumentException if the date type was already registered
 	 */
-	public static void register(String type, Function<String, DataNodeType<?>> func) {
+	public static void register(Function<String, DataNodeType<?>> func) {
 		
 		Objects.requireNonNull(func, "constructor function must not be null");
-		if (! SDS.isIdentifier(type))
-			throw new IllegalArgumentException("type '" + type + "' is not allowed");
-
-		DataType<?> dt = func.apply("tmp").getDataType();
+		
+		// instantiate a a dummy node type to get to the associated data type
+		DataType<?> dt = func.apply("dummy").getDataType();
+		String name = dt.getName();
 		
 		synchronized (datatypes) {
 			
-			if (datatypes.containsKey(type))
-				throw new IllegalArgumentException("type '" + type + "' is already registered");
+			if (datatypes.containsKey(name))
+				throw new IllegalArgumentException("type '" + name + "' is already registered");
 			
-			datatypes.put(type, dt);
-			constructors.put(type, func);
+			datatypes.put(name, dt);
+			constructors.put(name, func);
 		}
 	}
 
@@ -146,14 +146,14 @@ public abstract class DataNodeType <T> extends NodeType {
 	 * Returns a constructor function for the specified data node type, or throws an
 	 * exception if the type is unknown (e.g. if it has not been registered).
 	 * 
-	 * @param type the name of the data type
+	 * @param name the name of the data type
 	 * @return a constructor function
 	 * @throws IllegalArgumentException if the type is not known
 	 */
-	public static Function<String, DataNodeType<?>> getConstructor(String type) {
-		if (! isRegistered(type))
-			throw new IllegalArgumentException("type '" + type + "' is unknown");
-		return constructors.get(type);
+	public static Function<String, DataNodeType<?>> getConstructor(String name) {
+		if (! isRegistered(name))
+			throw new IllegalArgumentException("type '" + name + "' is unknown");
+		return constructors.get(name);
 	}
 	
 	
@@ -161,14 +161,14 @@ public abstract class DataNodeType <T> extends NodeType {
 	 * Returns a registered data type, or throws an exception if the type is unknown
 	 * (e.g. if it has not been registered).
 	 * 
-	 * @param type the name of the data type
+	 * @param name the name of the data type
 	 * @return a data type
 	 * @throws IllegalArgumentException if the type is not known
 	 */
-	public static DataType<?> getDataType(String type) {
-		if (! isRegistered(type))
-			throw new IllegalArgumentException("type '" + type + "' is unknown");
-		return datatypes.get(type);
+	public static DataType<?> getDataType(String name) {
+		if (! isRegistered(name))
+			throw new IllegalArgumentException("type '" + name + "' is unknown");
+		return datatypes.get(name);
 	}
 
 
