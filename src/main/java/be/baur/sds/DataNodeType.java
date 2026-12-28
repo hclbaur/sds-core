@@ -1,8 +1,8 @@
 package be.baur.sds;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 
@@ -97,11 +97,18 @@ public abstract class DataNodeType <T> extends NodeType {
 	}
 
 	
-	// maps that holds all registered data types
-	private static final Map<String, DataType<?>> datatypes = new HashMap<>();
+	private static final class RegisteredType {
+		private final DataType<?> dataType;
+		private final Function<String, DataNodeType<?>> constructor;
 
-	// map that holds all registered data node type constructor functions
-	private static final Map<String, Function<String, DataNodeType<?>>> constructors = new HashMap<>();
+		private RegisteredType(DataType<?> dataType,
+				Function<String, DataNodeType<?>> constructor) {
+			this.dataType = dataType;
+			this.constructor = constructor;
+		}
+	}
+
+	private static final Map<String, RegisteredType> registry = new ConcurrentHashMap<>();
 	
 	// register native SDS data node types
 	static {
@@ -131,14 +138,9 @@ public abstract class DataNodeType <T> extends NodeType {
 		DataType<?> dt = func.apply("dummy").getDataType();
 		String name = dt.getName();
 		
-		synchronized (datatypes) {
-			
-			if (datatypes.containsKey(name))
-				throw new IllegalArgumentException("type '" + name + "' is already registered");
-			
-			datatypes.put(name, dt);
-			constructors.put(name, func);
-		}
+		RegisteredType existing = registry.putIfAbsent(name, new RegisteredType(dt, func));
+		if (existing != null)
+			throw new IllegalArgumentException("type '" + name + "' is already registered");
 	}
 
 
@@ -151,9 +153,8 @@ public abstract class DataNodeType <T> extends NodeType {
 	 * @throws IllegalArgumentException if the type is not known
 	 */
 	public static Function<String, DataNodeType<?>> getConstructor(String name) {
-		if (! isRegistered(name))
-			throw new IllegalArgumentException("type '" + name + "' is unknown");
-		return constructors.get(name);
+		RegisteredType registered = getRegisteredType(name);
+		return registered.constructor;
 	}
 	
 	
@@ -166,9 +167,8 @@ public abstract class DataNodeType <T> extends NodeType {
 	 * @throws IllegalArgumentException if the type is not known
 	 */
 	public static DataType<?> getDataType(String name) {
-		if (! isRegistered(name))
-			throw new IllegalArgumentException("type '" + name + "' is unknown");
-		return datatypes.get(name);
+		RegisteredType registered = getRegisteredType(name);
+		return registered.dataType;
 	}
 
 
@@ -179,7 +179,17 @@ public abstract class DataNodeType <T> extends NodeType {
 	 * @return true or false
 	 */
 	public static boolean isRegistered(String type) {
-		return type == null ? false : datatypes.containsKey(type);
+		return type != null && registry.containsKey(type);
+	}
+
+
+	private static RegisteredType getRegisteredType(String name) {
+		if (name == null)
+			throw new IllegalArgumentException("type '" + name + "' is unknown");
+		RegisteredType registered = registry.get(name);
+		if (registered == null)
+			throw new IllegalArgumentException("type '" + name + "' is unknown");
+		return registered;
 	}
 
 }
