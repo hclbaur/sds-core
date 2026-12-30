@@ -4,18 +4,19 @@ import be.baur.sda.DataNode;
 import be.baur.sda.SDA;
 import be.baur.sds.SDS;
 import be.baur.sds.Schema;
-import be.baur.sds.validation.Validator;
-import be.baur.sds.validation.Validator.Errors;
 
 public class demo {
 
 	public static void main(String[] args) throws Exception {
 		
+		if (args.length < 2) {
+			System.err.println("Usage: two arguments are expected; an SDS and SDA file.");
+			System.exit(1);
+		}
 		Schema schema = SDS.parse(new File(args[0]));
 		DataNode root = SDA.parse(new File(args[1]));
 		
-		Validator validator = schema.newValidator();
-		Errors errors = validator.validate(root);
+		var errors = schema.newValidator().validate(root);
 		if (! errors.isEmpty()) {
 			errors.forEach(error -> System.out.println(error.toString()));
 			return;
