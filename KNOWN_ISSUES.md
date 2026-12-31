@@ -64,14 +64,14 @@ H3. **Late-bound reference caches are race-prone**
     - Concurrent schema validation is documented as thread-safe, but cache initialization is unsynchronized.
     - Mark caches `volatile`, synchronize initialization, or resolve references eagerly.
 
-H4. **The demo lacks argument validation**
+H4. [FIXED] **The demo lacks argument validation**
     - Location: `demo.java:12-16`
     - Missing command-line arguments throw low-level `ArrayIndexOutOfBoundsException`.
     - Validate `args.length == 2` and print usage before parsing.
 
 ## Medium-Severity Findings
 
-M1. **Javadoc contains incorrect or incomplete documentation**
+M1. [FIXED] **Javadoc contains incorrect or incomplete documentation**
     - Location: `Schema.java:79-83`, `NaturalInterval.java:41-49`, `Interval.java:58-67`
     - `Schema.verify()` has a misleading “to to” phrase and contradicts its implementation.
     - Private constructor documentation uses `/* ... */`, so parameters and throws are absent from generated Javadoc.
@@ -82,7 +82,7 @@ M2. [FIXED] **Public API is too permissive in interval setters**
     - The wildcard interval parameter weakens compile-time type safety.
     - See finding C6.
 
-M3. **Public mutable fields reduce encapsulation**
+M3. [DOCUMENTED] **Public mutable fields reduce encapsulation**
     - Location: `NaturalInterval.java:35-38`, `Interval.java:50-55`
     - Although immutable internally, public final fields expose implementation details and make future evolution harder.
     - Consider getter methods while retaining fields only for compatibility.

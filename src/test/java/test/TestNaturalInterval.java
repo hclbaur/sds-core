@@ -12,7 +12,7 @@ public final class TestNaturalInterval {
 			} catch (Exception e) {	return e.getMessage(); }
 		});
 		
-		Test t2 = new Test( (s1,s2) -> NaturalInterval.from(s2).contains(Integer.parseInt(s1)) + "");
+		Test t2 = new Test( (s1,s2) -> NaturalInterval.from(s2).compare(Integer.parseInt(s1)) + "");
 		
 		// test valid intervals
 		t1.s("S01", "0", "0");

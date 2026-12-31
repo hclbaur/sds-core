@@ -13,7 +13,6 @@ import java.util.regex.Pattern;
  * closed ones.
  * 
  * <pre>
- * <code>
  * (a..b)	Open
  * [a..b]	Closed
  * (a..b]	Left open
@@ -24,8 +23,18 @@ import java.util.regex.Pattern;
  * (*..b]	Left unbounded
  * (*..*)	Unbounded
  *   a  	Degenerate, equivalent to [a..a]
- * </code>
  * </pre>
+ * 
+ * Note that in practice, * does not represent infinity or imply that the
+ * interval is really unbounded. More likely than not there are upper and lower
+ * limits, inherent to the given data type or the actual implementation.
+ * 
+ * @apiNote The limiting values {@code min} and {@code max} should preferably be
+ *          immutable (or at least remain unchanged for the lifetime of the
+ *          interval) to prevent mutation (and possible invalidation of the
+ *          invariants after creation.
+ *
+ * @param <T> an immutable comparable value type
  * 
  * @see NaturalInterval
  */
@@ -37,13 +46,8 @@ public final class Interval<T extends Comparable<? super T>> {
 	public final static int RIGHT_OPEN 	= 	0b01;
 	public final static int OPEN 		= 	0b11;
 	
-	/**
-	 * The interval that includes all values from the given value space. Note that
-	 * this does not necessarily mean the interval is unbounded or that * means
-	 * infinity. There may still be lower and upper limits, if not inherent to the
-	 * given data type, then most likely as imposed by the actual implementation.
-	 */
-	public static final Interval<?> MIN_TO_MAX = new Interval<>(null, null, OPEN);
+	/** The interval that includes all values from the given value space. */
+	public static final Interval<?> MIN_TO_MAX = new Interval<>(null, null, CLOSED);
 	
 	// Private pre-compiled pattern to match an interval notation
 	private static final String LB="\\[\\(";
@@ -52,11 +56,11 @@ public final class Interval<T extends Comparable<? super T>> {
 		Pattern.compile("["+LB+"]([^"+LB+"]+)\\.\\.([^"+RB+"]+)["+RB+"]");
 
 	
-	/** Lower interval limit */
+	/** Lower interval limit, or null if equal to the minimal supported value. */
 	public final T min;
-	/** Upper interval limit */
+	/** Upper interval limit, or null if equal to the maximal supported value. */
 	public final T max;
-	/** The type of interval */
+	/** The type of interval; CLOSED, OPEN, etc. */
 	public final int type;
 
 
@@ -180,7 +184,7 @@ public final class Interval<T extends Comparable<? super T>> {
 	 * @param value the value to be evaluated, not null
 	 * @return -1, 0 or 1
 	 */
-	public int contains(T value) {
+	public int compare(T value) {
 		
 		Objects.requireNonNull(value, "value must not be null");
 		
@@ -205,7 +209,7 @@ public final class Interval<T extends Comparable<? super T>> {
 	@Override
 	public String toString() {
 		
-		if (min == max && min != null)
+		if (min != null && max != null && min.compareTo(max) == 0 && type == CLOSED)
 			return min.toString(); // degenerate interval
 		
 		return 

@@ -328,7 +328,7 @@ public abstract class Validator {
 		
 		// Check if the length is within the acceptable range
 		NaturalInterval range = type.getLength();
-		int contains = range.contains(length);
+		int contains = range.compare(length);
 		
 		if (contains == 0) return null; // length is OK, so leave
 		
@@ -358,7 +358,7 @@ public abstract class Validator {
 		}
 		
 		Interval<T> range = type.getInterval(); 
-		int contains = range.contains(value);
+		int contains = range.compare(value);
 		if (contains < 0) {
 			if (value.equals(range.min)) 
 				return error(node, VALUE_NOT_INCLUSIVE, value);

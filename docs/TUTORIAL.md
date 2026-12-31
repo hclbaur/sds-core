@@ -344,7 +344,7 @@ This facet applies to string and binary types. The restriction on length is spec
 
 	node "imageMax1MB"{ type "binary" length "0..1048576" }
 
-Omitting the length facet is equivalent to **0..\***, which means that no hard limit is specified (but most likely the actual implementation will impose one nonetheless).
+Omitting the length facet is equivalent to **0..\***, which means that no hard limit is specified (but more than likely the actual implementation will impose one nonetheless).
 
 #### value
 
@@ -368,7 +368,7 @@ The value facet restricts the value space of integer, decimal and date(time) typ
 		value "[2020-01-01T00:00:00+01:00 .. 2020-01-02T00:00:00+01:00)"
 	}
 
-Omitting the value facet is equivalent to **(\*..\*)**, which means all values from the given value space are allowed. As for the **length** facet, this does not necessarily mean the interval is unbounded or that * means infinity. There may still be limits, if not inherent to the given data type, then most likely as imposed by the actual implementation.
+Omitting the value facet is equivalent to **[\*..\*]**, which means all values from the given value space are allowed. As for the **length** facet, this does not necessarily mean the interval is unbounded. Most likely there will be limits, inherent to the given data type or the actual implementation. In other words, for practical purposes * is more likely to represent a limiting value, than infinity.
 
 #### pattern
 

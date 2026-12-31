@@ -6,13 +6,11 @@ package be.baur.sds.common;
  * considered inclusive. In natural interval notation, no brackets are used:
  * 
  * <pre>
- * <code>
  * a..b	Closed
  * a..*	Right unbounded, but a..Integer.MAX_VALUE in practice
  *   a	Degenerate, equivalent to a..a
  *   
  * where a &gt;= 0 and b &gt;= a
- * </code>
  * </pre>
  * 
  * See also {@link Interval}.
@@ -32,9 +30,9 @@ public final class NaturalInterval {
 	public static final NaturalInterval EXACTLY_ONE = new NaturalInterval(1, 1);
 	
 	
-	/** The lower interval limit */
+	/** The lower interval limit, exposed for convenience. */
 	public final int min;
-	/** The upper interval limit */
+	/** The upper interval limit, exposed for convenience. */
 	public final int max;
 
 
@@ -125,7 +123,7 @@ public final class NaturalInterval {
 	 * @param value the value to be evaluated
 	 * @return -1, 0 or 1
 	 */
-	public int contains(int value) {
+	public int compare(int value) {
 
 		return (value < min) ? -1 : ((value > max) ? 1 : 0);
 	}

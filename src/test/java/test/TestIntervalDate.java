@@ -19,7 +19,7 @@ public final class TestIntervalDate {
 		
 		Test t2 = new Test( (s1,s2) -> {
 			try {
-				return Interval.from(s2, constructor).contains(constructor.apply(s1))+"";
+				return Interval.from(s2, constructor).compare(constructor.apply(s1))+"";
 			} catch (Exception e) { return e.getMessage(); }
 		});
 		
