@@ -99,12 +99,12 @@ L2. **The interval regex implementation is unnecessarily obscure**
     - `LB`, `RB`, and character-class concatenation are difficult to audit.
     - Replace it with an explicit, readable regex or separate parsing of bracket/type and limits.
 
-L3. **There are stale/debug comments and leftover disabled code**
+L3. [REJECTED] **There are stale/debug comments and leftover disabled code**
     - Location: `NodeType.java:64-72`, `ModelGroup.java:121-124`, `Validator.java:391-438`
     - Debug comments and commented-out implementations obscure production logic.
     - Remove obsolete code and retain only comments explaining non-obvious algorithms.
 
-L4. **The demo class violates Java naming conventions**
+L4. [REJECTED] **The demo class violates Java naming conventions**
     - Location: `demo.java:10`
     - Public Java types should use PascalCase.
     - Rename `demo` to `Demo`.

@@ -10,6 +10,7 @@ and the addition of support for named model groups. Also - as of now - Java 11 i
 - `Changed` instantiation and static registry of Data(Node)Type.
 - `Renamed` package be.baur.sds.parsing to be.baur.sds.parser.
 - `Renamed` Component.set/getGlobalType() to set/getReference.
+- `Renamed` (Natural)Interval).contains() to compare().
 - Closed issue #8: Incorrect length limits in validation error messages.
 - Closed issue #9: Schema.verify()` never reports invalid schemas.
 - Closed issue #10: Nullable comparable and Boolean values are rejected.
